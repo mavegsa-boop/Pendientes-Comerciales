@@ -1,0 +1,30 @@
+<!-- Formulario de pendiente (se abre en pop up desde Resumen, Cobros y Promociones) -->
+<section id="v-registrar" hidden>
+    <div class="head"><div><h1 id="reg-title">Registrar reporte</h1><p>Cada reporte es un monto de rebate que el proveedor debe pagar (NC, transferencia o descuento).</p></div></div>
+    <form class="card" id="f-reg" autocomplete="off">
+      <div class="form">
+        <label>Área *<div class="sel-add"><select id="r-area"><option>Comercial</option><option>Compras</option><option>Marketing</option></select><button type="button" class="ghost sm add" data-cat="area" data-target="#r-area" aria-label="Agregar a la lista" title="Agregar a la lista">+</button></div></label>
+        <label id="r-sub-l" hidden>Subárea *<select id="r-sub"><option>Importación</option><option>Nacional</option></select></label>
+        <label>Clase de pendiente *<select id="r-clase"><option>Rutinario</option><option>Puntual</option></select></label>
+        <label>Proveedor *<div class="sel-add"><select id="r-prov" required></select><button type="button" class="ghost sm add" data-cat="proveedor" data-target="#r-prov" aria-label="Agregar a la lista" title="Agregar a la lista">+</button></div></label>
+        <label>Tipo de Pendiente<div class="sel-add"><select id="r-con"><option>Volumen / objetivo</option><option>Tramos / linealidad</option><option>Marketing</option><option>On top</option><option>Pronto pago</option><option>Anual</option><option>Sell-out / promoción</option><option>Otro</option></select><button type="button" class="ghost sm add" data-cat="concepto" data-target="#r-con" aria-label="Agregar a la lista" title="Agregar a la lista">+</button></div></label>
+        <label>Descripción *<input id="r-det" placeholder="Ej. Acuerdo B4 Jul–Ago 2026" required></label>
+        <label>Periodo *<select id="r-per" required><option value="">Elige mes</option><option>Enero</option><option>Febrero</option><option>Marzo</option><option>Abril</option><option>Mayo</option><option>Junio</option><option>Julio</option><option>Agosto</option><option>Setiembre</option><option>Octubre</option><option>Noviembre</option><option>Diciembre</option></select></label>
+        <label>Moneda *<select id="r-mon"><option>PEN</option><option>USD</option></select></label>
+        <label>Monto a cobrar (sin IGV) *<input id="r-monto" type="number" step="0.01" min="0.01" inputmode="decimal" required></label>
+        <label>Fecha de registro *<input id="r-fecha" type="date" required></label>
+        <label id="r-venc-l" hidden>Fecha compromiso *<input id="r-venc" type="date"></label>
+        <label>Método de Pago<div class="sel-add"><select id="r-forma"><option>Nota de crédito</option><option>Transferencia</option><option>Descuento en factura</option><option>Producto</option><option>Gift card</option><option>Vales</option></select><button type="button" class="ghost sm add" data-cat="forma" data-target="#r-forma" aria-label="Agregar a la lista" title="Agregar a la lista">+</button></div></label>
+        <label id="r-cant-l" hidden><span id="r-cant-t">Cantidad *</span><input id="r-cant" type="number" step="1" min="1" inputmode="numeric" placeholder="Ej. 20"></label>
+        <label>Responsable<select id="r-resp"><option value="">Sin asignar</option></select></label>
+        <label class="wide">Notas<textarea id="r-notas" placeholder="Sustento, contacto del proveedor, observaciones"></textarea></label>
+        <div class="wide"><label>Archivos Reporte</label><div class="drop"><input type="file" id="r-files" multiple><div class="note">Se guardan en Pendientes comerciales / Proveedor / Mes de registro, con nombre Proveedor - Tipo de Pendiente - Descripción.</div></div></div>
+      </div>
+      <div class="actions"><button type="submit" id="r-save">Guardar reporte</button><button type="button" class="ghost" id="r-cancel">Limpiar</button></div>
+    </form>
+    <datalist id="dl-prov"></datalist>
+  </section>
+<dialog id="regdlg"><div class="dlg">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px"><h2 id="rm-title">Editar reporte</h2><button type="button" class="ghost sm" id="rm-x" aria-label="Cerrar">✕</button></div>
+  <div id="rm-host"></div>
+</div></dialog>

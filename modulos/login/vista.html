@@ -1,0 +1,14 @@
+<!-- Login: pantalla de ingreso y cambio de contraseña -->
+<div class="login" id="login"><form class="box" id="f-login" autocomplete="on">
+  <div class="brand" style="padding:0;color:var(--ink)"><img src="https://lh3.googleusercontent.com/d/1525UTqeZsrdOzSjDond2OTW7tTiBkR2q" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://drive.google.com/uc?export=view&amp;id=1525UTqeZsrdOzSjDond2OTW7tTiBkR2q'}else this.hidden=true">Pendientes Comerciales</div>
+  <h1>Pendientes Comerciales Mavegsa</h1>
+  <p id="lg-msg">Ingresa con tu correo y contraseña.</p>
+  <div class="form" style="grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:16px">
+    <label>Correo<input id="lg-mail" type="email" autocomplete="username" required></label>
+    <label>Contraseña<input id="lg-pass" type="password" autocomplete="current-password" required></label>
+  </div>
+  <button type="submit" id="lg-btn">Ingresar</button>
+</form></div>
+<dialog id="pwdlg"><form class="dlg" id="f-pw"><h2>Cambiar contraseña</h2>
+  <div class="form" style="grid-template-columns:minmax(0,1fr);margin-top:12px"><label>Contraseña actual<input id="pw-old" type="password" required></label><label>Nueva (mín. 8)<input id="pw-new" type="password" minlength="8" required></label><label>Repite la nueva<input id="pw-new2" type="password" minlength="8" required></label></div>
+  <div class="actions"><button type="submit">Guardar</button><button type="button" class="ghost" id="pw-cancel">Cancelar</button></div></form></dialog>

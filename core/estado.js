@@ -1,0 +1,25 @@
+/* Estado de la app: sesión, datos cargados del servidor, permisos y refresco de pantallas */
+let token=null,ST=null,rows=[],promos=[],acs=[],mods=[],editing=null,current=null,fromPromo=null,editingPromo=null,editingUser=null,ovTab='',prTab='activas';
+const S={prov:'',anio:'',mes:'',mon:'',req:''};
+/* acceso por módulo */
+const can=a=>({reg:mods.includes('registrar'),pay:mods.includes('cobros'),admin:mods.includes('usuarios'),view:mods.includes('resumen'),com:mods.includes('registrar')||mods.includes('cobros')})[a]||false;
+/* permiso por botón: sin valor en el usuario = todo lo de su módulo; con valor = solo lo marcado */
+const canP=k=>{const m=(ST&&ST.me&&ST.me.permisos)||'';return m===''||m.split(',').includes(k)};
+
+/* Cada módulo se registra aquí para dibujarse y para llenar sus listas.
+   Así este archivo no necesita saber qué módulos existen. */
+const RENDERS=[],LLENAR_LISTAS=[];
+const alDibujar=fn=>RENDERS.push(fn);
+const alCargarCatalogos=fn=>LLENAR_LISTAS.push(fn);
+
+function enrich(d){
+  const pagos=d.pagos||[];const cobrado=r2(pagos.reduce((a,p)=>a+(+p.monto||0),0));
+  const monto=+d.monto||0,saldo=r2(Math.max(monto-cobrado,0));
+  const estado=cobrado<=0?'Pendiente':saldo<=0.004?'Cobrado':'Parcial';
+  const cantidad=+d.cantidad||0,cantRec=pagos.reduce((a,p)=>a+(+p.cantidad||0),0);
+  return {...d,pagos,cobrado,saldo,monto,cantidad,cantRec,estado,vencido:estado!=='Cobrado'&&d.venc&&d.venc<today(),archivos:d.archivos||[],log:d.log||[]};
+}
+function load(st){setStatus('');ST=st;mods=st.me.modulos;rows=st.reportes.map(enrich);promos=st.promos;acs=st.acuerdos;fillCatalogs();renderMe();route();renderAll()}
+function renderAll(){fillSlicers();for(const fn of RENDERS)fn();markSel();if($('#drawer').classList.contains('open'))renderDrawer()}
+/* cambio local inmediato (la pantalla no espera al servidor) */
+function setLocal(id,patch){const r=rows.find(x=>x.id===id);if(r)Object.assign(r,patch);const o=((ST&&ST.reportes)||[]).find(x=>x.id===id);if(o)Object.assign(o,patch);renderAll()}

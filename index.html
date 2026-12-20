@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pendientes Comerciales Mavegsa</title>
+<!-- icono de la pestaña: reemplaza favicon.png / favicon.ico para cambiarlo -->
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="core/base.css">
+<link rel="stylesheet" href="core/historial.css">
+</head>
+<body>
+<!-- Cascarón de la app: menú lateral y área principal.
+     Cada módulo (pantalla, lógica y estilo) vive en modulos/<nombre>/ y lo carga core/cargador.js -->
+<div class="app rail" id="app">
+<aside>
+  <div class="brand"><button type="button" class="burger" id="burger" aria-label="Contraer o expandir menú" title="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><img src="https://lh3.googleusercontent.com/d/1cU_AfertvW7a5knUZ17PPoL_9ScFfhR2" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://drive.google.com/uc?export=view&amp;id=1cU_AfertvW7a5knUZ17PPoL_9ScFfhR2'}else this.hidden=true"><span class="brand-t">Pendientes Comerciales</span></div>
+  <nav>
+    <a title="" href="#overview" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Resumen</span></a>
+    <a title="" href="#promociones" data-v="promociones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg><span>Promociones</span></a>
+    <a title="" href="#acuerdos" data-v="acuerdos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><span>Acuerdos comerciales</span></a>
+    <a title="" href="#cobros" data-v="cobros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span>Cobros</span></a>
+    <a title="Reporte BI" href="#reporte" data-v="reporte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reporte BI</span></a>
+    <a title="" href="#usuarios" data-v="usuarios" id="nav-users" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.6 3.5 5.2"/></svg><span>Usuarios</span></a>
+  </nav>
+  <details class="me" id="me"></details>
+  <div class="side-foot">Sell-in 2026 · Mavegsa</div>
+</aside>
+
+<img class="top-img" src="https://lh3.googleusercontent.com/d/198jQ-pgnwOer8NbpMjC8yRcZ5huljRPV" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://drive.google.com/uc?export=view&amp;id=198jQ-pgnwOer8NbpMjC8yRcZ5huljRPV'}else this.hidden=true">
+<main>
+  <div class="status-line" id="status">Cargando<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+  <div class="slicers" id="slicers">
+    <label>Proveedor<select id="s-prov"></select></label>
+    <label>Año<select id="s-anio"></select></label>
+    <label>Mes<select id="s-mes"></select></label>
+    <label>Moneda<select id="s-mon"></select></label>
+    <label id="s-est-l">Estado<select id="c-est"><option value="" selected>Todos</option><option value="abiertos">Por cobrar</option><option value="Pendiente">Pendientes</option><option value="Parcial">Parciales</option><option value="Cobrado">Cobrados</option><option value="finalizar" id="c-fin">FINALIZAR GESTIÓN</option></select></label>
+    <label id="s-req-l">¿Requiere reporte?<select id="s-req"><option value="">Todos</option><option value="Sí">Sí</option><option value="No">No, solo seguimiento</option></select></label>
+    <button type="button" class="clear" id="s-clear">Limpiar filtros</button>
+  </div>
+  <!-- aquí el cargador inserta las pantallas de cada módulo -->
+</main>
+</div>
+
+<script src="config.js"></script>
+<script src="core/cargador.js"></script>
+</body>
+</html>

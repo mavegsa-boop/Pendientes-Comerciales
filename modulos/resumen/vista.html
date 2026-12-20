@@ -1,0 +1,22 @@
+<!-- Resumen / Overview -->
+<section id="v-overview" hidden>
+    <div class="head">
+      <div><h1>Resumen / Overview</h1><p id="ov-sub">Reportes de rebate emitidos a proveedores y su avance de cobro.</p></div>
+      <button type="button" id="nw-new">Nuevo pendiente</button>
+    </div>
+    <div class="cards" id="kpis"></div>
+    <div class="card">
+      <div class="head" style="margin-bottom:10px"><h2>Reportes</h2>
+        <div class="tabs" id="ov-tabs"></div></div>
+      <div class="scroll"><table class="stack" id="t-ov"><thead><tr><th>#</th><th>Proveedor</th><th>Área</th><th>Fecha</th><th>Tipo de Pendiente</th><th>Descripción</th><th>MN</th><th class="num">Monto</th><th>Estado</th><th>Revisado</th><th></th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+<dialog id="newdlg" class="popd"><div class="dlg">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px"><h2>Nuevo pendiente</h2><button type="button" class="ghost sm" id="nw-x" aria-label="Cerrar">✕</button></div>
+  <p class="note" style="margin:0 0 14px">Elige el área del pendiente.</p>
+  <div class="form" style="grid-template-columns:minmax(0,1fr)">
+    <label>Área *<div class="sel-add"><select id="nw-area"><option>Comercial</option><option>Compras</option><option>Marketing</option></select><button type="button" class="ghost sm add" data-cat="area" data-target="#nw-area" aria-label="Agregar a la lista" title="Agregar a la lista">+</button></div></label>
+    <label id="nw-sub-l" hidden>Subárea *<select id="nw-sub"><option>Importación</option><option>Nacional</option></select></label>
+  </div>
+  <div class="actions"><button type="button" id="nw-go">Continuar</button></div>
+</div></dialog>

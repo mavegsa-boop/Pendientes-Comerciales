@@ -1,0 +1,8 @@
+/* Cobros: card Cobrado, resumen del pop up, barra de avance */
+.kpi.cob .lab{display:flex;align-items:center;gap:8px}
+.cob-ic{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:#e6f4ea;color:var(--ok);font-size:13px;font-weight:700}
+.cards>.kpi.cob{max-width:none}.cob-row{display:flex;flex-wrap:wrap;gap:4px 22px}.cob-l{margin-top:6px}.cob-l b{display:block;font:700 18px/1.2 "Inter",sans-serif;font-variant-numeric:tabular-nums}
+.cob-l span{display:block;font-size:11px;font-weight:600;margin-top:1px;color:var(--mut)}.cob-l span.up{color:var(--ok)}.cob-l span.dn{color:var(--pen)}.cob-l em{font-style:normal;font-weight:400;color:var(--mut)}
+.f0row{display:flex;gap:8px;align-items:center}.f0row input{flex:1}
+.mini{height:6px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:6px;min-width:80px}
+.mini span{display:block;height:100%;background:var(--ok)}

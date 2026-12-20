@@ -1,0 +1,5 @@
+/* Usuarios: permisos por botón */
+.perm-box{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:10px}
+.perm-box summary{cursor:pointer;font-weight:600;font-size:13px}
+.perm-list{display:grid;gap:6px;margin-top:8px}
+.perm-list label{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}

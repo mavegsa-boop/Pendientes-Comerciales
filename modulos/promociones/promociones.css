@@ -1,0 +1,2 @@
+/* Promociones: oculta columnas de cobro a quien no tiene Registrar/Cobros */
+.nocom .com{display:none!important}

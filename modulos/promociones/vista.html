@@ -1,0 +1,33 @@
+<!-- Promociones y grid comercial -->
+<section id="v-promociones" hidden>
+    <div class="head"><div><h1>Promociones y grid comercial</h1><p>Promociones vigentes por proveedor, cómo se cobran y qué hay que seguir.</p></div>
+      <button type="button" id="pr-new">Nueva promoción</button></div>
+    <div id="pr-kpis" style="margin-bottom:18px"></div>
+    <form class="card" id="f-pr" autocomplete="off" style="margin-bottom:22px" hidden>
+      <h2 id="pr-title">Nueva promoción</h2>
+      <div class="form" style="margin-top:12px">
+        <label>Proveedor *<select id="p2-prov" required></select></label>
+        <label>Nombre de la promoción *<input id="p2-nom" required placeholder="Ej. Masilla por placas"></label>
+        <label>Tipo<div class="sel-add"><select id="p2-tipo"><option>Sell-out</option><option>Bonificación en producto</option><option>Flete subsidiado</option><option>Descuento en precio</option><option>Otro</option></select><button type="button" class="ghost sm add" data-cat="tipo" data-target="#p2-tipo" aria-label="Agregar a la lista" title="Agregar a la lista">+</button></div></label>
+        <label>Vigente desde *<input id="p2-desde" type="date" required></label>
+        <label>Vigente hasta *<input id="p2-hasta" type="date" required></label>
+        <label class="com">Forma de cobro<div class="sel-add"><select id="p2-cobro"><option>Nota de crédito</option><option>Descuento en factura</option><option>Producto</option><option>No se cobra</option></select><button type="button" class="ghost sm add" data-cat="forma" data-target="#p2-cobro" aria-label="Agregar a la lista" title="Agregar a la lista">+</button></div></label>
+        <label class="com">¿Requiere reporte?<span class="swrow"><span class="sw"><input type="checkbox" id="p2-req"><i></i></span><b id="p2-req-t">Sí</b></span></label>
+        <label>Promoción activa<span class="swrow"><span class="sw"><input type="checkbox" id="p2-act"><i></i></span><b id="p2-act-t">Desactivada</b></span></label>
+        <label>Seguimiento<select id="p2-seg"><option>Pendiente</option><option>En seguimiento</option><option>Cerrada</option></select></label>
+        <label class="wide">Mecánica y condiciones<textarea id="p2-mec" placeholder="Qué se gana, metas, topes, productos que aplican"></textarea></label>
+        <div class="wide"><label>Archivos de Promoción</label><div class="drop"><input type="file" id="p2-files" multiple><div class="note">Se guarda en Acuerdos Comerciales / Proveedor / Mes de inicio, como Proveedor - Promoción - Nombre.</div></div><div class="files" id="p2-cur"></div></div>
+      </div>
+      <div class="actions"><button type="submit" id="p2-save">Guardar promoción</button><button type="button" class="ghost" id="p2-cancel">Cancelar</button><button type="button" class="danger" id="p2-del" hidden>Eliminar</button></div>
+    </form>
+    <div class="card"><div class="head" style="margin-bottom:10px"><h2>Promociones</h2><div class="tabs" id="pr-tabs"></div></div>
+      <div class="scroll"><table class="stack" id="t-pr"><thead><tr><th>Proveedor</th><th>Promoción</th><th>Vigencia</th><th class="com">Reporte</th><th>Seguimiento</th><th>Estado</th><th>Activa</th><th class="com"></th></tr></thead><tbody></tbody></table></div></div>
+  </section>
+<dialog id="prdlg" class="popd"><div class="dlg"></div></dialog>
+<dialog id="verprdlg" class="popd"><div class="dlg">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h2 id="vp-title"></h2><div class="note" id="vp-sub" style="margin-top:4px"></div></div><button type="button" class="ghost sm" id="vp-x" aria-label="Cerrar">✕</button></div>
+  <div class="sum" id="vp-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+  <div class="hist"><h3 style="font-size:14px">Mecánica y condiciones</h3><p id="vp-mec" style="white-space:pre-wrap;font-size:14px;margin:6px 0 0"></p></div>
+  <div class="hist"><h3 style="font-size:14px">Archivos de Promoción</h3><div class="files" id="vp-files"></div></div>
+  <div class="actions" style="justify-content:space-between"><button type="button" class="ghost" id="vp-edit">Editar</button><button type="button" id="vp-close">Cerrar</button></div>
+</div></dialog>

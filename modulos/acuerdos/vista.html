@@ -1,0 +1,15 @@
+<!-- Acuerdos comerciales -->
+<section id="v-acuerdos" hidden>
+    <div class="head"><div><h1>Acuerdos comerciales</h1><p>Cartas, contratos y anexos por proveedor y mes. Se guardan en Drive en Acuerdos Comerciales / Proveedor / Mes, con el nombre Proveedor - Acuerdo comercial - Mes.</p></div><button type="button" id="ac-new">Subir acuerdo</button></div>
+    <form class="card" id="f-ac" autocomplete="off" hidden>
+      <div class="form">
+        <label>Proveedor *<select id="a-prov" required></select></label>
+        <label>Mes *<input id="a-mes" type="month" required></label>
+        <label class="wide">Descripción<input id="a-desc" placeholder="Ej. Carta de rebate B4, anexo de metas"></label>
+        <div class="wide"><label>Archivos *</label><div class="drop"><input type="file" id="a-files" multiple required></div></div>
+      </div>
+      <div class="actions"><button type="submit" id="a-save">Subir acuerdo</button></div>
+    </form>
+    <div class="card"><h2>Acuerdos subidos</h2><div class="scroll" style="margin-top:10px"><table class="stack" id="t-ac"><thead><tr><th>Proveedor</th><th>Mes</th><th>Descripción</th><th>Archivos</th><th>Subido</th></tr></thead><tbody></tbody></table></div></div>
+  </section>
+<dialog id="acdlg" class="popd"><div class="dlg"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><h2>Subir acuerdo comercial</h2><button type="button" class="ghost sm" id="ac-x" aria-label="Cerrar">✕</button></div></div></dialog>

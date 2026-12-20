@@ -1,0 +1,37 @@
+<!-- Usuarios y configuración -->
+<section id="v-usuarios" hidden>
+    <div class="head"><div><h1>Usuarios y configuración</h1><p>Solo quien tiene el módulo Usuarios crea accesos. Máximo 6 usuarios.</p></div></div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Usuarios con acceso</h2>
+        <div class="scroll" style="margin-top:10px"><table class="stack" id="t-us"><thead><tr><th>Nombre</th><th>Correo</th><th>Módulos</th><th>Áreas</th><th>Estado</th><th></th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <form class="card" id="f-us" autocomplete="off">
+        <h2 id="us-title">Nuevo usuario</h2>
+        <div class="form" style="grid-template-columns:minmax(0,1fr);margin-top:12px">
+          <label>Nombre *<input id="u-nom" required></label>
+          <label>Correo *<input id="u-mail" type="email" required></label>
+          <label id="u-pass-l">Contraseña inicial * (mín. 8)<input id="u-pass" type="text" minlength="8"></label>
+          <fieldset style="border:1px solid var(--line);border-radius:8px;padding:10px 12px"><legend class="note">Módulos a los que accede</legend><div id="u-mods"></div></fieldset>
+          <fieldset style="border:1px solid var(--line);border-radius:8px;padding:10px 12px"><legend class="note">Áreas (recibe los avisos de los pendientes de estas áreas)</legend><div id="u-areas"></div></fieldset>
+          <div id="u-perms"></div>
+        </div>
+        <div class="actions"><button type="submit" id="u-save">Agregar usuario</button><button type="button" class="ghost" id="u-cancel">Limpiar</button></div>
+        <p class="note">Cada persona entra con su correo y la contraseña que le asignes; luego puede cambiarla.</p>
+      </form>
+    </div>
+    <form class="card" id="f-cfg" autocomplete="off">
+      <h2>Configuración</h2>
+      <p class="note" style="margin:4px 0 12px">Dentro de cada carpeta raíz se crean solas las subcarpetas <b>Proveedor / Mes</b>. Los catálogos (proveedores, conceptos, formas de cobro, tipos de promoción) se editan en las hojas Dim_ del Google Sheets.</p>
+      <div class="form"><label>Carpeta de reportes<input id="cfg-root"></label>
+      <label>Carpeta de acuerdos y grids<input id="cfg-ac"></label>
+      <label class="wide">Correos de tesorería para alertas (separados por coma)<input id="cfg-mails" placeholder="tesoreria@empresa.com"></label>
+      <label class="wide">Correos de respaldo para el aviso sin Revisado (si nadie tiene asignada el área)<input id="cfg-rev-mails" placeholder="encargado@empresa.com"></label>
+      <label>Horas sin Revisado para enviar el aviso<input id="cfg-rev-h" type="number" min="1" max="720" step="1" placeholder="24"></label>
+      <label class="wide">Link del reporte de Power BI (publicado en la web, empieza con https://app.powerbi.com/)<input id="cfg-bi" placeholder="https://app.powerbi.com/view?r=..."></label></div>
+      <div class="actions"><button type="submit">Guardar configuración</button></div>
+    </form>
+  </section>
+<dialog id="rpdlg"><form class="dlg" id="f-rp"><h2>Restablecer contraseña</h2><p class="note" id="rp-mail"></p>
+  <div class="form" style="grid-template-columns:minmax(0,1fr)"><label>Nueva contraseña (mín. 8)<input id="rp-new" type="text" minlength="8" required></label></div>
+  <div class="actions"><button type="submit">Guardar</button><button type="button" class="ghost" id="rp-cancel">Cancelar</button></div></form></dialog>

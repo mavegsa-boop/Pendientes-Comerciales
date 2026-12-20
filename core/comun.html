@@ -1,0 +1,13 @@
+<!-- Piezas comunes: aviso, pop ups de guardado y deshacer, agregar a listas, historial F6 -->
+<div class="toast" id="toast"></div>
+<div class="saving" id="undoing" hidden role="status" aria-live="polite"><div class="sv-box"><video id="ud-vid" class="sv-vid" muted loop playsinline></video><b>Deshaciendo cambios</b><span>Espere por favor…</span><div class="sv-bar"><i id="ud-fill"></i></div></div></div>
+<div class="saving" id="saving" hidden role="status" aria-live="polite"><div class="sv-box"><div class="sv-img" role="img" aria-label="Avatar de la empresa"></div><b>Guardando cambios</b><span>Espere por favor…</span><div class="sv-bar"><i id="sv-fill"></i></div></div></div>
+<dialog id="catdlg" class="popd"><div class="dlg">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 id="cat-title">Agregar</h2><button type="button" class="ghost sm" id="cat-x" aria-label="Cerrar">✕</button></div>
+  <form id="f-cat" class="form" style="grid-template-columns:minmax(0,1fr)" autocomplete="off">
+    <label><span id="cat-lab">Nombre *</span><input id="cat-val" maxlength="80" required></label>
+    <label id="cat-mon-l" hidden>Moneda<select id="cat-mon"><option>PEN</option><option>USD</option></select></label>
+    <div class="actions"><button type="submit">Agregar</button><button type="button" class="ghost" id="cat-cancel">Cancelar</button></div>
+  </form>
+</div></dialog>
+<div class="drawer" id="drawer" role="complementary" aria-label="Historial de cambios"><div class="dr-head"><div><div class="note">Historial de cambios · <span class="kbd">F6</span></div><h2 id="dr-title"></h2><div class="dr-sub" id="dr-sub"></div></div><button type="button" class="ghost sm" id="dr-close" aria-label="Cerrar historial">✕</button></div><ul id="dr-list"></ul></div>

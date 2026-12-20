@@ -1,0 +1,16 @@
+/* Login y menú del usuario */
+.login{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:40;padding:20px}
+.login[hidden]{display:none}
+.login::before{content:"";position:absolute;inset:0;background:var(--img-iso,none) center/min(70vw,640px) no-repeat;opacity:.08;pointer-events:none}
+.login .box{position:relative;width:min(400px,100%);border:1px solid var(--line);border-radius:12px;padding:32px;background:#fff}
+.login h1{margin:16px 0 6px}.login p{color:var(--mut);margin:0 0 20px}
+.login .who{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:16px;font-size:14px}
+.login button{width:100%}
+.me{font-size:13px;padding:8px 0 0;border-top:1px solid var(--line);margin-top:auto}
+.me summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px;border-radius:10px;border:1px solid transparent;white-space:nowrap}
+.me summary::-webkit-details-marker{display:none}
+.me summary:hover{background:#ececec;border-color:#8a8a8a}
+.me .av{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:600;flex:none}
+.me .me-t b{display:block;color:var(--ink)}
+.me-body{padding:6px 6px 0;color:var(--mut);overflow-wrap:anywhere}
+.me button{margin-top:8px;min-height:34px;font-size:13px;width:100%}

@@ -13,7 +13,7 @@ const MODULOS=[
   {id:'usuarios',css:true},
   {id:'novedades'}
 ];
-const CORE_JS=['util','ui','estado','api','catalogos','navegacion','segmentadores','historial','tablas','archivos','deshacer'];
+const CORE_JS=['util','ui','estado','api','catalogos','navegacion','segmentadores','historial','tablas','archivos','deshacer','refresco'];
 
 (function(){
   const V='?v='+encodeURIComponent(APP_CONFIG.VERSION||'1');

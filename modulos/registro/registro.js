@@ -12,8 +12,8 @@ $('#rm-x').onclick=closeRegModal;
 
 function resetForm(){editing=null;fromPromo=null;$('#f-reg').reset();if(ST){opts('#r-prov',provList(),'','Elige proveedor');fillCatalogs()}$('#r-fecha').value=today();setVal('#r-clase',clasesL()[0].nombre);syncClase();$('#reg-title').textContent='Registrar reporte';$('#r-save').textContent='Guardar reporte';syncGift()}
 /* duplicar: abre el formulario nuevo con los datos de la fila; no guarda hasta que se confirme */
-function duplicarReporte(id){const r=rows.find(x=>x.id===id);if(!r)return;resetForm();fillForm({...r,id:'',fecha:today(),venc:'',cantidad:'',notas:'',pagos:[]});$('#r-fecha').value=today();$('#r-save').textContent='Guardar pendiente';openRegModal('Duplicar pendiente · '+r.prov)}
-function fillForm(r){opts('#r-prov',provList(),r.prov,'Elige proveedor');setVal('#r-per',r.periodo||'');$('#r-det').value=r.detalle||r.periodo||'';setVal('#r-area',r.area||'Comercial');setVal('#r-sub',r.subarea||'');opts('#r-con',ST.catalogos.conceptos,r.concepto);$('#r-mon').value=r.moneda||'PEN';$('#r-monto').value=r.monto||'';$('#r-fecha').value=r.fecha||'';$('#r-venc').value=r.venc||'';opts('#r-clase',clasesL().map(c=>c.nombre),r.clase||clasesL()[0].nombre);syncClase();$('#r-forma').value=r.forma||'Nota de crédito';$('#r-cant').value=r.cantidad||'';syncGift();opts('#r-resp',ST.responsables,r.resp||'','Sin asignar');$('#r-notas').value=r.notas||'';$('#r-save').textContent='Guardar cambios'}
+function duplicarReporte(id){const r=rows.find(x=>x.id===id);if(!r)return;resetForm();fillForm({...r,id:'',fecha:today(),venc:'',cantidad:'',notas:'',factura:'',pagos:[]});$('#r-fecha').value=today();$('#r-save').textContent='Guardar pendiente';openRegModal('Duplicar pendiente · '+r.prov)}
+function fillForm(r){opts('#r-prov',provList(),r.prov,'Elige proveedor');setVal('#r-per',r.periodo||'');$('#r-det').value=r.detalle||r.periodo||'';setVal('#r-area',r.area||'Comercial');setVal('#r-sub',r.subarea||'');opts('#r-con',ST.catalogos.conceptos,r.concepto);$('#r-mon').value=r.moneda||'PEN';$('#r-monto').value=r.monto||'';$('#r-fecha').value=r.fecha||'';$('#r-venc').value=r.venc||'';opts('#r-clase',clasesL().map(c=>c.nombre),r.clase||clasesL()[0].nombre);syncClase();$('#r-forma').value=r.forma||'Nota de crédito';$('#r-cant').value=r.cantidad||'';syncGift();opts('#r-resp',ST.responsables,r.resp||'','Sin asignar');$('#r-notas').value=r.notas||'';$('#r-fac').value=r.factura||'';$('#r-save').textContent='Guardar cambios'}
 $('#r-cancel').onclick=()=>{if(regModal)closeRegModal();else{resetForm();syncGift()}};
 function syncGift(){const f=$('#r-forma').value,g=isGift(f);$('#r-cant-l').hidden=!g;$('#r-cant').required=g;$('#r-cant-t').textContent='Cantidad de '+uName(f)+' *';if(!g)$('#r-cant').value=''}
 $('#r-forma').addEventListener('change',syncGift);
@@ -26,10 +26,13 @@ $('#r-prov').addEventListener('change',()=>{const p=(ST?.catalogos.proveedores||
 $('#f-reg').addEventListener('submit',async e=>{e.preventDefault();
   const prev=editing?rows.find(x=>x.id===editing):null;const monto=r2(+$('#r-monto').value);
   if(prev&&monto<prev.cobrado)return toast('El monto no puede ser menor a lo ya cobrado');
-  const d={id:prev?.id||'',promoId:fromPromo||'',prov:$('#r-prov').value,periodo:$('#r-per').value,detalle:$('#r-det').value.trim(),area:$('#r-area').value,subarea:$('#r-sub-l').hidden?'':$('#r-sub').value,concepto:$('#r-con').value,moneda:$('#r-mon').value,monto,fecha:$('#r-fecha').value,clase:$('#r-clase').value,venc:conComp()?$('#r-venc').value:(prev?.venc||''),forma:$('#r-forma').value,resp:$('#r-resp').value,notas:$('#r-notas').value.trim(),cantidad:isGift($('#r-forma').value)?Math.round(+$('#r-cant').value||0):''};
+  const d={id:prev?.id||'',promoId:fromPromo||'',prov:$('#r-prov').value,periodo:$('#r-per').value,detalle:$('#r-det').value.trim(),area:$('#r-area').value,subarea:$('#r-sub-l').hidden?'':$('#r-sub').value,concepto:$('#r-con').value,moneda:$('#r-mon').value,monto,fecha:$('#r-fecha').value,clase:$('#r-clase').value,venc:conComp()?$('#r-venc').value:(prev?.venc||''),forma:$('#r-forma').value,resp:$('#r-resp').value,notas:$('#r-notas').value.trim(),factura:$('#r-fac').value.replace(/\s+/g,' ').trim(),cantidad:isGift($('#r-forma').value)?Math.round(+$('#r-cant').value||0):''};
   if(isGift(d.forma)&&!(d.cantidad>0))return toast('Indica cuántos '+uName(d.forma)+' se cobran');
-  $('#r-save').disabled=true;const files=await readFiles($('#r-files').files);if(files.length)setStatus('Guardando y subiendo a Drive…');
-  if(await act('guardarReporte',d,files)){toast(prev?'Reporte actualizado':'Reporte guardado');if(regModal)closeRegModal();else{resetForm();go('overview')}}
+  const antes=new Set(rows.map(x=>x.id));$('#r-save').disabled=true;const files=await readFiles($('#r-files').files);if(files.length)setStatus('Guardando y subiendo a Drive…');
+  if(await act('guardarReporte',d,files)){
+    /* el servidor debe devolver la factura guardada; si no, avisa en vez de perderla en silencio */
+    const g=rows.find(x=>prev?x.id===prev.id:!antes.has(x.id));
+    toast(g&&String(g.factura||'')!==d.factura?'Se guardó el pendiente, pero no la factura: falta actualizar el servidor':prev?'Reporte actualizado':'Reporte guardado');if(regModal)closeRegModal();else{resetForm();go('overview')}}
   $('#r-save').disabled=false});
 
 /* listas del formulario */

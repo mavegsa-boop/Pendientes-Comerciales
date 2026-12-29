@@ -16,9 +16,7 @@ function renderOverview(){
 $('#ov-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){ovTab=b.dataset.t;renderOverview()}});
 $('#t-ov').addEventListener('click',async e=>{const b=e.target.closest('[data-cobrar]');
   if(b){const id=b.dataset.cobrar;setLocal(id,{enCobro:true});toast('Enviado a Cobros');actBg('enviarACobro',id);return}
-  const dl=e.target.closest('[data-del]');if(dl){
-    if(dl.dataset.confirm!=='1'){dl.dataset.confirm='1';dl.textContent='¿Eliminar?';setTimeout(()=>{dl.dataset.confirm='';dl.textContent='Eliminar'},3000);return}
-    dl.dataset.confirm='';if(await act('eliminarReporte',dl.dataset.del))toast('Reporte eliminado');return}
+  const dl=e.target.closest('[data-del]');if(dl){confirmaBorrar(dl,dl.dataset.del);return}
   const ed=e.target.closest('[data-edit]');if(ed)editReporte(ed.dataset.edit)});
 /* nuevo pendiente: mini formulario Comercial / Compras, y luego el formulario de reporte */
 $('#nw-new').onclick=()=>{$('#nw-area').value='Comercial';$('#nw-sub-l').hidden=true;$('#newdlg').showModal()};

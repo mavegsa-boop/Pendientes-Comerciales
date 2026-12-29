@@ -19,7 +19,17 @@ function enrich(d){
   const cantidad=+d.cantidad||0,cantRec=pagos.reduce((a,p)=>a+(+p.cantidad||0),0);
   return {...d,pagos,cobrado,saldo,monto,cantidad,cantRec,estado,vencido:estado!=='Cobrado'&&d.venc&&d.venc<today(),archivos:d.archivos||[],log:d.log||[]};
 }
-function load(st){setStatus('');ST=st;mods=st.me.modulos;rows=st.reportes.map(enrich);promos=st.promos;acs=st.acuerdos;fillCatalogs();renderMe();route();renderAll()}
+/* Resumen, Cobros y Reportes leen la misma fila: al eliminarla sale de los tres.
+   BORRADOS evita que una respuesta anterior del servidor la vuelva a mostrar */
+const BORRADOS=new Set();
+async function borrarReporte(id){BORRADOS.add(id);
+  if(await act('eliminarReporte',id)){toast('Eliminado de Resumen y Cobros');return true}
+  BORRADOS.delete(id);return false}
+/* botón Eliminar de una fila: el primer clic pide confirmar */
+function confirmaBorrar(b,id){
+  if(b.dataset.confirm!=='1'){const r=rows.find(x=>x.id===id);b.dataset.confirm='1';b.textContent=r&&r.pagos.length?'Tiene pagos. ¿Eliminar?':'¿Eliminar?';setTimeout(()=>{b.dataset.confirm='';b.textContent='Eliminar'},4000);return}
+  b.dataset.confirm='';borrarReporte(id)}
+function load(st){setStatus('');st.reportes=st.reportes.filter(r=>!BORRADOS.has(r.id));ST=st;mods=st.me.modulos;rows=st.reportes.map(enrich);promos=st.promos;acs=st.acuerdos;fillCatalogs();renderMe();route();renderAll()}
 function renderAll(){fillSlicers();for(const fn of RENDERS)fn();markSel();if($('#drawer').classList.contains('open'))renderDrawer()}
 /* cambio local inmediato (la pantalla no espera al servidor) */
 function setLocal(id,patch){const r=rows.find(x=>x.id===id);if(r)Object.assign(r,patch);const o=((ST&&ST.reportes)||[]).find(x=>x.id===id);if(o)Object.assign(o,patch);renderAll()}

@@ -13,11 +13,12 @@
   <form id="f-pay" autocomplete="off"><input type="hidden" id="p-edit">
     <div class="form">
       <label id="p-cant-l" hidden><span id="p-cant-t">Cantidad recibida</span><input id="p-cant" type="number" step="1" min="1" inputmode="numeric"></label>
-      <label>Monto pagado<input id="p-monto" type="number" step="0.01" min="0.01" inputmode="decimal"></label>
+      <label>Monto pagado<input id="p-monto" type="number" step="0.01" min="0" placeholder="0.00" inputmode="decimal"></label>
       <label>Fecha *<input id="p-fecha" type="date" required></label>
       <label>NC / Factura<input id="p-doc"></label>
       <label>Nota<input id="p-nota"></label>
     </div>
+    <p class="note" style="margin:10px 0 0">Puedes pagar en partes, sin pasar el saldo. Si hay excedente, anótalo en Nota. Con monto 0 se guardan los demás datos sin registrar un pago.</p>
     <div class="actions"><button type="submit" id="p-save">Guardar cambios</button><button type="button" class="ghost" id="p-all">Pagar saldo completo</button></div>
   </form>
   <div class="hist"><h3 style="font-size:16px">Historial de pagos</h3><ul id="d-hist"></ul></div>

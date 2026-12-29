@@ -20,3 +20,19 @@
 #rp-det{width:min(980px,94vw)}#rp-det .dh{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}
 #rp-det td.grow{width:100%;max-width:0;min-width:200px;overflow:hidden;text-overflow:ellipsis}.rp-cut{max-width:170px;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:600px){#v-reportes .rp-bar button{min-height:44px}#v-reportes .tg{min-height:36px}#pv .name{max-width:44vw}#rp-menu>button,#rp-menu label{min-height:44px}}
+#pv th.gt{background:var(--soft);font-weight:700;text-align:center}#pv tbody tr:not(.tot):not(:hover) td.tc{background:#fafafa}
+/* ancho de columnas */
+#pv table.fx{table-layout:fixed}#pv table.fx :is(th,td){overflow:hidden;text-overflow:ellipsis}#pv table.fx .name{max-width:none}#pv table.fx th.m,#pv table.fx th.name{position:relative}#pv table.fx th.name{position:sticky}
+.rpz{position:absolute;top:0;right:0;bottom:0;width:9px;cursor:col-resize;touch-action:none;z-index:1}.rpz::after{content:'';position:absolute;right:0;top:0;bottom:0;width:3px;background:transparent}.rpz:hover::after,.rpz:focus-visible::after,.rpz.on::after{background:var(--blue)}
+#v-reportes #pv th.m button{max-width:100%;overflow:hidden;text-overflow:ellipsis}body.arr{cursor:col-resize;user-select:none}@media(hover:none){.rpz{width:18px}}
+/* quitar valores y filtros */
+.gh{display:inline-flex;align-items:center;gap:4px;max-width:100%}
+#v-reportes .qx{flex:none;border:0;background:none;color:var(--mut);min-height:22px;width:22px;padding:0;border-radius:5px;opacity:0;font-size:15px;line-height:1}
+#v-reportes th:hover>.gh>.qx,#v-reportes tr:hover>.name>.gh>.qx,#v-reportes .qx:focus-visible{opacity:1}#v-reportes .qx:hover{background:#fbe9e2;color:var(--pen)}#v-reportes .qx.mv:hover{background:#e4e4e4;color:var(--ink)}
+#pv tr.ab td{position:sticky;bottom:0;z-index:1;border-top:1px solid #cfcfcf}#pv tr.ab td.name{z-index:2}
+@media(hover:none){#v-reportes .qx{opacity:1;width:32px;min-height:32px}}
+#rp-fx{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.chip{display:inline-flex;max-width:100%;border:1px solid var(--line);border-radius:99px;background:var(--soft);overflow:hidden}
+#v-reportes .chip button{border:0;background:none;min-height:30px;border-radius:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#v-reportes .chip button:last-child{flex:none;padding:0 11px 0 4px;color:var(--mut);font-size:15px}#v-reportes .chip button:hover{color:var(--pen)}
+#rp-menu .top{position:sticky;top:-8px;background:#fff;padding:4px 4px 6px;margin-top:-8px;z-index:1}#rp-menu .top input{width:100%;padding:3px 10px;border-radius:8px;margin-top:6px;height:34px}#rp-menu .acc{display:flex;gap:4px;align-items:center}#rp-menu .acc b{flex:1;font-size:13px;padding-left:4px}#rp-menu .acc button{min-height:28px;padding:0 8px;border:0;color:var(--mut)}#rp-menu .acc button:hover{color:var(--ink);background:var(--soft)}
+#rp-menu .op{display:flex;align-items:center;border-radius:8px}#rp-menu .op:hover{background:var(--soft)}#rp-menu .op label{flex:1;min-width:0;background:none!important}#rp-menu .op label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rp-menu .op input{flex:none}#rp-menu .op button{white-space:nowrap;border:0;background:none;min-height:28px;padding:0 10px;color:var(--mut);font-weight:500}#rp-menu .op button:hover{color:var(--ink);text-decoration:underline}
+#rp-menu.w{width:320px}#rp-menu [data-fd] small{float:right;color:var(--pen)}#rp-fil.on{border-color:var(--ink)}

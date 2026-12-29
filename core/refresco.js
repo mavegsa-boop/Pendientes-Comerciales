@@ -2,7 +2,7 @@
    Corre al volver a la pestaña, al cambiar de módulo y cada minuto si la pestaña está a la vista.
    No interrumpe: espera si hay un pop up abierto, un campo en uso o una acción guardándose. */
 let refT=0,refOn=false;
-const refLibre=()=>token&&ST&&!document.hidden&&!BG_N&&!inflight.size&&!saveN&&!document.querySelector('dialog[open],[data-confirm="1"],#rp-menu:not([hidden])')&&$('#v-usuarios').hidden&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+const refLibre=()=>token&&ST&&!document.hidden&&!BG_N&&!inflight.size&&!saveN&&!document.querySelector('dialog[open],[data-confirm="1"],#rp-menu:not([hidden]),body.arr')&&$('#v-usuarios').hidden&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
 async function refrescar(min){
   if(refOn||Date.now()-refT<min||!refLibre())return;
   refOn=true;refT=Date.now();const n=ACC_N,t=token;

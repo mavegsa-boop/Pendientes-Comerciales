@@ -154,6 +154,8 @@ section[hidden]{display:none}
 .slicers{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:20px}
 .slicers label{width:160px;max-width:100%;font-size:11px}
 .slicers select{font-size:12px;min-height:30px;padding:3px 8px;border-radius:8px}
+.slicers .s-q{margin-left:auto;width:260px}.slicers .s-q input{font-size:12px;min-height:30px;padding:3px 10px;border-radius:8px}
+mark{background:#ffe58a;color:inherit;border-radius:2px}
 .slicer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .slicer>span{font-size:12px;font-weight:600;color:var(--mut);width:72px;flex:none}
 .chips{display:flex;gap:6px;flex-wrap:wrap;flex:1}
@@ -170,3 +172,4 @@ nav{display:flex;gap:4px;flex:1}nav a{padding:8px 10px;font-size:14px;gap:6px}.s
 }
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}nav a span{display:none}.sum{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}.dots i{animation-duration:2s}}
+@media(max-width:860px){.slicers .s-q{margin-left:0;width:100%}.slicers .s-q input{font-size:16px;min-height:44px}}

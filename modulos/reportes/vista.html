@@ -1,0 +1,13 @@
+<!-- Reportes: tabla dinámica de Cobros -->
+<section id="v-reportes" hidden>
+    <div class="head"><div><h1>Reportes</h1></div></div>
+    <div class="rp-bar">
+      <button type="button" class="pri" id="rp-med" aria-haspopup="true">Medidas <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 9h12l-6 7z"/></svg></button>
+      <button type="button" class="ic" id="rp-flip" title="Transponer: cambia filas por columnas" aria-label="Transponer filas y columnas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg></button>
+      <button type="button" class="ic" id="rp-exp" title="Expandir todo" aria-label="Expandir todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button>
+      <button type="button" class="ic" id="rp-xls" title="Descargar XLSX" aria-label="Descargar XLSX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button>
+    </div>
+    <div class="scroll" id="pv"></div>
+  </section>
+<div id="rp-menu" hidden></div>
+<dialog id="rp-det"><div class="dlg"><div class="dh"><h2 id="rp-det-t"></h2><button type="button" class="ghost sm" id="rp-det-x">Cerrar</button></div><div class="scroll" id="rp-det-b"></div></div></dialog>

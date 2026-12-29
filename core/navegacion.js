@@ -6,18 +6,18 @@ $('#burger').onclick=()=>{const m=$('#app').classList.toggle('rail');if(m)$('#me
 $('#me').addEventListener('toggle',()=>{if($('#me').open&&$('#app').classList.contains('rail')&&innerWidth>860)$('#app').classList.remove('rail')});
 
 /* ---------- routing ---------- */
-const VIEWS=['overview','cobros','promociones','acuerdos','reporte','usuarios'];
-function ok(x){return x==='reporte'?mods.includes('reporte'):x==='usuarios'?can('admin'):x==='registrar'?can('reg'):x==='cobros'?can('pay'):x==='acuerdos'?mods.includes('acuerdos'):x==='promociones'?mods.includes('promociones'):can('view')}
+const VIEWS=['overview','cobros','reportes','promociones','acuerdos','reporte','usuarios'];
+function ok(x){return x==='reportes'?mods.includes('reportes'):x==='reporte'?mods.includes('reporte'):x==='usuarios'?can('admin'):x==='registrar'?can('reg'):x==='cobros'?can('pay'):x==='acuerdos'?mods.includes('acuerdos'):x==='promociones'?mods.includes('promociones'):can('view')}
 function route(){
   let v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'overview';
-  if(!ok(v))v=['overview','cobros','promociones','acuerdos','reporte','usuarios'].find(ok)||'overview';
+  if(!ok(v))v=VIEWS.find(ok)||'overview';
   for(const a of document.querySelectorAll('nav a'))a.hidden=!ok(a.dataset.v);
   for(const s of document.querySelectorAll('main section'))s.hidden=s.id!=='v-'+v;
   for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.v===v);
   $('#slicers').hidden=v==='registrar'||v==='usuarios'||v==='reporte';
   $('#s-mon').closest('label').hidden=v==='promociones'||v==='acuerdos';
   $('#s-req-l').hidden=v!=='promociones'||!can('com');
-  $('#s-est-l').hidden=v!=='cobros';
+  $('#s-est-l').hidden=$('#s-q-l').hidden=v!=='cobros'&&v!=='reportes';
   /* segmentadores siempre debajo del título del módulo */
   const sec=$('#v-'+v),hd=sec&&sec.querySelector(':scope>.head');if(hd)hd.after($('#slicers'));
   if(v==='registrar'&&!editing&&!fromPromo)resetForm();

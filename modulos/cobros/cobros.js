@@ -1,15 +1,16 @@
 /* Módulo Cobros: tabla, cards y pop up de gestión de pagos */
 /* ---------- cobros ---------- */
+/* filtro Estado, compartido con Reportes */
+const pasaEstado=(r,fe)=>!fe||(fe==='abiertos'?r.estado!=='Cobrado':fe==='Vencido'?r.vencido:fe==='finalizar'?tieneF0(r)&&r.f0&&r.estado==='Cobrado'&&r.gestionFin!=='SI':r.estado===fe);
 function renderCobros(){
-  const fe=$('#c-est').value;$('#c-fin').hidden=!canP('gestion.finalizar');let list=rows.filter(r=>r.enCobro&&slice(r));const base=list;
-  if(fe==='abiertos')list=list.filter(r=>r.estado!=='Cobrado');else if(fe==='Vencido')list=list.filter(r=>r.vencido);else if(fe==='finalizar')list=list.filter(r=>tieneF0(r)&&r.f0&&r.estado==='Cobrado'&&r.gestionFin!=='SI');else if(fe)list=list.filter(r=>r.estado===fe);
+  const fe=$('#c-est').value;$('#c-fin').hidden=!canP('gestion.finalizar');const base=rows.filter(r=>r.enCobro&&slice(r)&&busca(r)),list=base.filter(r=>pasaEstado(r,fe));
   list.sort((a,b)=>((a.estado==='Cobrado')-(b.estado==='Cobrado'))||(b.fecha||'').localeCompare(a.fecha||''));
   const ab=base.filter(r=>r.estado!=='Cobrado');const cobMes={};
   /* Cobrado en el periodo: pagos cuya FECHA DE PAGO cae en el mes/año elegido (sin filtro: el mes actual) */
   /* Cobrado: pagos cuya FECHA DE PAGO cae en el periodo elegido (sin filtro: mes actual), con comparación vs el periodo anterior */
   const hoy=today();let pa=S.anio||'',pm=S.mes||'';if(!pa&&!pm){pa=hoy.slice(0,4);pm=hoy.slice(5,7)}else if(!pa)pa=hoy.slice(0,4);
   const prev=pm?(+pm===1?[String(+pa-1),'12']:[pa,('0'+(+pm-1)).slice(-2)]):[String(+pa-1),''];
-  const cobEn=(y,m)=>{const o={};for(const r of rows)if(r.enCobro&&(!S.prov||r.prov===S.prov)&&(!S.mon||r.moneda===S.mon))for(const p of r.pagos){const f=p.fecha||'';if(f.slice(0,4)===y&&(!m||f.slice(5,7)===m))o[r.moneda]=(o[r.moneda]||0)+(+p.monto||0)}return o};
+  const cobEn=(y,m)=>{const o={};for(const r of rows)if(r.enCobro&&busca(r)&&(!S.prov||r.prov===S.prov)&&(!S.mon||r.moneda===S.mon))for(const p of r.pagos){const f=p.fecha||'';if(f.slice(0,4)===y&&(!m||f.slice(5,7)===m))o[r.moneda]=(o[r.moneda]||0)+(+p.monto||0)}return o};
   Object.assign(cobMes,cobEn(pa,pm));const cobAnt=cobEn(prev[0],prev[1]);
   const perTxt=(y,m)=>m?MESL[+m-1]+(S.anio||y!==hoy.slice(0,4)?' '+y:''):y;
   const lblPer=(!S.anio&&!S.mes)?'Cobrado este mes':'Cobrado en '+perTxt(pa,pm);
@@ -19,7 +20,7 @@ function renderCobros(){
   $('#c-kpis').innerHTML=`<div class="card kpi"><div class="lab">Reportes por cobrar</div><div class="val">${ab.length}</div><div class="sub">${base.filter(r=>r.vencido).length} vencidos</div></div>`+
     monList().map(m=>[m,totals(ab,m)]).filter(([m,t])=>t.n).map(([m,t])=>`<div class="card kpi"><div class="lab">Saldo por cobrar ${esc(sym[m]||m)}</div><div class="val">${fmt0(t.sal,m)}</div><div class="sub">De ${fmt0(t.monto,m)} emitidos</div></div>`).join('')+
     `<div class="card kpi cob"><div class="lab"><span class="cob-ic" aria-hidden="true">✓</span>${esc(lblPer)}</div><div class="cob-row">${monsC.map(lineC).join('')}</div></div>`;
-  $('#t-co tbody').innerHTML=list.length?list.map((r,i)=>`<tr${r.gestionFin==='SI'?' class="okrow"':''} data-k="reporte:${esc(r.id)}"><td class="num">${i+1}</td><td><b>${esc(r.prov)}</b></td><td>${fdate(r.fecha)}</td><td>${esc(r.concepto)}${giftTxt(r,1)}</td><td class="desc grow" title="${esc(r.detalle||'')}">${esc(r.detalle||'—')}</td><td>${r.gestionFin==='SI'&&r.f0?`<s title="Anulada en K+">${esc(r.f0)}</s>`:esc(r.f0||'—')}</td><td>${esc((r.pagos||[]).map(p=>p.doc).filter(Boolean).join(', ')||r.docCobro||'—')}</td>${mnTd(r.moneda)}<td class="num">${fmtN(r.monto)}</td><td class="num">${fmtN(r.cobrado)}</td><td class="num"><b>${fmtN(r.saldo)}</b></td><td><div class="note">${r.monto?Math.round(r.cobrado/r.monto*100):0}%</div><div class="mini"><span style="width:${r.monto?r.cobrado/r.monto*100:0}%"></span></div></td><td>${pill(r)}${r.gestionFin==='SI'?' <span class="pill p-Cobrado">Gestión finalizada</span>':''}</td><td class="num">${tieneF0(r)&&r.estado==='Cobrado'&&r.f0&&r.gestionFin!=='SI'&&canP('gestion.finalizar')?`<button type="button" class="sm" data-fin="${esc(r.id)}">Finalizar gestión</button> `:''}<button type="button" class="sm" data-open="${esc(r.id)}">${r.estado==='Cobrado'||!can('pay')||!canP('cobros.pagar')?'Ver':'Gestionar'}</button></td></tr>`).join(''):`<tr><td colspan="15"><div class="empty">${rows.some(r=>r.enCobro)?'Nada por aquí con estos filtros.':'Ningún reporte enviado a cobro. Usa el botón Cobrar en el Resumen.'}</div></td></tr>`;
+  $('#t-co tbody').innerHTML=list.length?list.map((r,i)=>`<tr${r.gestionFin==='SI'?' class="okrow"':''} data-k="reporte:${esc(r.id)}"><td class="num">${i+1}</td><td><b>${esc(r.prov)}</b></td><td>${fdate(r.fecha)}</td><td>${esc(r.concepto)}${giftTxt(r,1)}</td><td class="desc grow" title="${esc(r.detalle||'')}">${resalta(r.detalle||'—')}</td><td>${r.gestionFin==='SI'&&r.f0?`<s title="Anulada en K+">${esc(r.f0)}</s>`:esc(r.f0||'—')}</td><td>${esc((r.pagos||[]).map(p=>p.doc).filter(Boolean).join(', ')||r.docCobro||'—')}</td>${mnTd(r.moneda)}<td class="num">${fmtN(r.monto)}</td><td class="num">${fmtN(r.cobrado)}</td><td class="num"><b>${fmtN(r.saldo)}</b></td><td><div class="note">${r.monto?Math.round(r.cobrado/r.monto*100):0}%</div><div class="mini"><span style="width:${r.monto?r.cobrado/r.monto*100:0}%"></span></div></td><td>${pill(r)}${r.gestionFin==='SI'?' <span class="pill p-Cobrado">Gestión finalizada</span>':''}</td><td class="num">${tieneF0(r)&&r.estado==='Cobrado'&&r.f0&&r.gestionFin!=='SI'&&canP('gestion.finalizar')?`<button type="button" class="sm" data-fin="${esc(r.id)}">Finalizar gestión</button> `:''}<button type="button" class="sm" data-open="${esc(r.id)}">${r.estado==='Cobrado'||!can('pay')||!canP('cobros.pagar')?'Ver':'Gestionar'}</button></td></tr>`).join(''):`<tr><td colspan="15"><div class="empty">${rows.some(r=>r.enCobro)?'Nada por aquí con estos filtros.':'Ningún reporte enviado a cobro. Usa el botón Cobrar en el Resumen.'}</div></td></tr>`;
 }
 $('#c-est').onchange=renderCobros;
 $('#t-co').addEventListener('click',async e=>{const f=e.target.closest('[data-fin]');if(f){const id=f.dataset.fin;setLocal(id,{gestionFin:'SI'});toast('Gestión finalizada');actBg('finalizarGestion',id);return}const b=e.target.closest('[data-open]');if(b)openDlg(b.dataset.open)});
@@ -52,11 +53,11 @@ $('#p-cant').addEventListener('input',()=>{const r=rows.find(x=>x.id===current);
 $('#f-pay').addEventListener('submit',async e=>{e.preventDefault();const r=rows.find(x=>x.id===current);if(!r)return;
   const m=r2(+$('#p-monto').value);const pe=$('#p-edit').value;
   const req=$('#p-reqf0').checked,doc=$('#p-doc').value.trim(),nota=$('#p-nota').value.trim();
-  /* sin monto: NC / Factura y Nota quedan guardadas en el reporte hasta que llegue el pago; con monto pasan al pago */
+  /* sin monto o con 0: NC / Factura y Nota quedan guardadas en el reporte hasta que llegue el pago; con monto pasan al pago */
   const dat={factura:String(r.factura||''),docCobro:pe?String(r.docCobro||''):m>0?'':doc,notaCobro:pe?String(r.notaCobro||''):m>0?'':nota,f0:req?$('#p-f0').value.trim():'',reqF0:req?'SI':'NO'};
   const cambio=dat.f0!==String(r.f0||'')||req!==tieneF0(r)||(r.reqF0||'')!==dat.reqF0||dat.docCobro!==String(r.docCobro||'')||dat.notaCobro!==String(r.notaCobro||'');
   const fl=[...$('#d-filein-p').files,...PEND];
-  if(m>0&&!pe&&m>r.saldo+0.004)return toast('El pago supera el saldo de '+fmt(r.saldo,r.moneda));
+  if(m>0&&!pe&&m>r.saldo+0.004)return toast('El pago no puede pasar el saldo de '+fmt(r.saldo,r.moneda)+'. Anota el excedente en Nota');
   if(pe&&!(m>0))return toast('Ingresa el monto del pago');
   if(!(m>0)&&!cambio&&!fl.length)return toast('No hay cambios para guardar');
   $('#p-save').disabled=true;

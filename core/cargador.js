@@ -8,8 +8,10 @@ const MODULOS=[
   {id:'cobros',css:true},
   {id:'promociones',css:true},
   {id:'acuerdos'},
+  {id:'reportes',css:true},
   {id:'reporte-bi'},
-  {id:'usuarios',css:true}
+  {id:'usuarios',css:true},
+  {id:'novedades'}
 ];
 const CORE_JS=['util','ui','estado','api','catalogos','navegacion','segmentadores','historial','tablas','archivos','deshacer'];
 

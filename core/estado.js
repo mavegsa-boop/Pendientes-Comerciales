@@ -29,7 +29,10 @@ async function borrarReporte(id){BORRADOS.add(id);
 function confirmaBorrar(b,id){
   if(b.dataset.confirm!=='1'){const r=rows.find(x=>x.id===id);b.dataset.confirm='1';b.textContent=r&&r.pagos.length?'Tiene pagos. ¿Eliminar?':'¿Eliminar?';setTimeout(()=>{b.dataset.confirm='';b.textContent='Eliminar'},4000);return}
   b.dataset.confirm='';borrarReporte(id)}
-function load(st){setStatus('');st.reportes=st.reportes.filter(r=>!BORRADOS.has(r.id));ST=st;mods=st.me.modulos;rows=st.reportes.map(enrich);promos=st.promos;acs=st.acuerdos;fillCatalogs();renderMe();route();renderAll()}
+function load(st){setStatus('');st.reportes=st.reportes.filter(r=>!BORRADOS.has(r.id));
+  /* la factura vive en una sola columna: factura (V). docCobro queda como respaldo de datos antiguos */
+  for(const r of st.reportes)if(!r.factura&&r.docCobro)r.factura=r.docCobro;
+  ST=st;mods=st.me.modulos;rows=st.reportes.map(enrich);promos=st.promos;acs=st.acuerdos;fillCatalogs();renderMe();route();renderAll()}
 function renderAll(){fillSlicers();for(const fn of RENDERS)fn();markSel();if($('#drawer').classList.contains('open'))renderDrawer()}
 /* cambio local inmediato (la pantalla no espera al servidor) */
 function setLocal(id,patch){const r=rows.find(x=>x.id===id);if(r)Object.assign(r,patch);const o=((ST&&ST.reportes)||[]).find(x=>x.id===id);if(o)Object.assign(o,patch);renderAll()}

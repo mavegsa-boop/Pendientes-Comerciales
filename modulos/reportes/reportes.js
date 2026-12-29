@@ -13,7 +13,7 @@ const DIM={
   ant:{n:'Antigüedad',k:r=>r.estado==='Cobrado'?'4Ya cobrado':dias(r)<=30?'10 a 30 días':dias(r)<=60?'231 a 60 días':'361 días o más',t:k=>k.slice(1),cr:1},
   area:{n:'Área',...tx('area')},sub:{n:'Subárea',...tx('subarea')},forma:{n:'Forma de cobro',...tx('forma')},resp:{n:'Responsable',...tx('resp')},
   clase:{n:'Clase',...tx('clase')},gf:{n:'Gestión finalizada',k:r=>r.gestionFin==='SI'?'Sí':'No'},det:{n:'Descripción',...tx('detalle')},f0:{n:'F0',...tx('f0')},
-  doc:{n:'NC / Factura',k:(r,p)=>(p?p.doc:r.docCobro)||'(Sin dato)'}
+  doc:{n:'NC / Factura',k:(r,p)=>(p&&p.doc)||r.factura||'(Sin dato)'}
 };
 /* Valores: cada reporte cuenta una sola vez por celda aunque tenga varios pagos */
 const suma=(fs,c,f)=>{const v=new Set;let s=0;for(const x of fs)if(x.r.moneda===c&&!v.has(x.r)){v.add(x.r);s+=x.r[f]}return r2(s)};
@@ -113,7 +113,7 @@ async function libro(){
   pon(T.F,-1);
   ws.getColumn(1).width=48;for(let c=2;c<=n;c++)ws.getColumn(c).width=16;
   const w2=wb.addWorksheet('Detalle',{views:[{state:'frozen',ySplit:1}]}),fe=s=>s?new Date(String(s).slice(0,10)+'T00:00:00Z'):null;
-  const C=[['Proveedor',34,r=>r.prov],['Fecha de registro',16,r=>fe(r.fecha)],['Tipo de pendiente',24,r=>r.concepto],['Descripción',60,r=>r.detalle],['Área',14,r=>r.area],['Subárea',14,r=>r.subarea],['Forma de cobro',16,r=>r.forma],['Responsable',18,r=>r.resp],['F0',12,r=>r.f0],['NC / Factura',26,r=>r.pagos.map(p=>p.doc).filter(Boolean).join(', ')||r.docCobro],['Último pago',14,r=>fe(r.pagos.map(p=>p.fecha).sort().pop())],['Moneda',10,r=>r.moneda],['Monto',14,r=>r.monto],['Cobrado',14,r=>r.cobrado],['Saldo',14,r=>r.saldo],['Estado',12,r=>r.estado]];
+  const C=[['Proveedor',34,r=>r.prov],['Fecha de registro',16,r=>fe(r.fecha)],['Tipo de pendiente',24,r=>r.concepto],['Descripción',60,r=>r.detalle],['Área',14,r=>r.area],['Subárea',14,r=>r.subarea],['Forma de cobro',16,r=>r.forma],['Responsable',18,r=>r.resp],['F0',12,r=>r.f0],['NC / Factura',26,r=>docsDe(r).join(', ')],['Último pago',14,r=>fe(r.pagos.map(p=>p.fecha).sort().pop())],['Moneda',10,r=>r.moneda],['Monto',14,r=>r.monto],['Cobrado',14,r=>r.cobrado],['Saldo',14,r=>r.saldo],['Estado',12,r=>r.estado]];
   w2.columns=C.map(c=>({header:c[0],width:c[1]}));for(const r of new Set(T.fs.map(x=>x.r)))w2.addRow(C.map(c=>{const v=c[2](r);return v===''||v===undefined?null:v}));
   w2.getRow(1).font={bold:true};w2.getRow(1).eachCell(c=>{c.fill=gris});for(const c of[2,11])w2.getColumn(c).numFmt='dd/mm/yyyy';for(const c of[13,14,15])w2.getColumn(c).numFmt='#,##0.00';
   w2.autoFilter={from:{row:1,column:1},to:{row:1,column:C.length}};

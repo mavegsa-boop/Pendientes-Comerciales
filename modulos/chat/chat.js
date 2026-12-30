@@ -1,7 +1,7 @@
 /* Módulo Chat: ventana de preguntas. Solo dibuja; entender y calcular está en motor.js.
    Usa los registros que el usuario ya puede ver (rows): no consulta al servidor ni cambia datos. */
 (function(){
-const log=$('#ch-log'),pan=$('#ch-pan'),btn=$('#ch-btn'),q=$('#ch-q');let ctx=null,acc=[];
+const log=$('#ch-log'),pan=$('#ch-pan'),btn=$('#ch-btn'),q=$('#ch-q');let ctx=null,acc=[],ult=null;
 const EJ=['Cuánto nos falta cobrar','Qué proveedor debe más','Cuánto cobramos este mes','Los 5 pendientes más antiguos','Cobrado octubre vs noviembre','Cuántos pendientes hay por área'];
 const CAMP=['Estados','Proveedores','Facturas','Sin factura','Por finalizar gestión','Áreas','Tipos','Responsables'];
 const f2=s=>s?fdate(s):'Sin fecha',val=(c)=>c.k==='pct'?c.v.toFixed(1).replace(/\.0$/,'')+'%':fmt(c.v,c.m),moneda=m=>MONN[m]||({EUR:'Euros'})[m]||m;
@@ -32,21 +32,45 @@ function pinta(R){
   if(R.lista)h+=lista(R.lista,x=>ficha(x,R.ficha));if(R.pagos)h+=lista(R.pagos,pago);
   if(R.chips.length)h+=`<div class="ent">Entendí: ${R.chips.map(esc).join(' · ')}</div>`;
   const s=[...R.sug];if(R.ver&&R.ver.length)s.unshift({t:`Ver ${R.ver.length===1?'el registro':'los '+R.ver.length+' registros'}`,ver:R.ver});
-  return h+botones(s)}
+  return h+botones(s)+irA(R)}
+/* ---------- abrir un módulo con los registros de la respuesta ---------- */
+const MODS={cobros:['cobros','Cobros'],resumen:['overview','Resumen'],reportes:['reportes','Reportes']};
+const hay=d=>typeof go==='function'&&ok(MODS[d][0]);
+const enMod=(d,l)=>d==='resumen'?l:l.filter(r=>r.enCobro);
+function irA(R){if(!R.ids||!R.ids.length)return'';const b=['cobros','resumen'].filter(hay).map(d=>({t:'Abrir en '+MODS[d][1],n:enMod(d,R.ids).length,ir:d,R})).filter(x=>x.n);
+  return b.length?`<div class="su ir">${b.map(x=>`<button type="button" data-ch="${acc.push(x)-1}">${esc(x.t)} (${x.n})</button>`).join('')}</div>`:''}
+/* usa los filtros normales si dan exactamente los mismos registros; si no, fija la lista y lo indica en la barra */
+function abreMod(d,R){const l=enMod(d,R.ids),ids=new Set(l.map(r=>r.id)),q=R.q||{},v=MODS[d][0],uno=x=>x&&x.length===1?x[0]:'',f=uno(q.fechas),mes=f&&f.mes&&!q.porv;
+  const pone=o=>{Object.assign(S,{prov:'',anio:'',mes:'',mon:'',req:'',q:'',ids:null,idsT:''},o);$('#s-q').value=S.q};
+  const est=d==='resumen'?'':q.fin==='por'?'finalizar':q.est==='parcial'?'Parcial':q.est==='cobrado'?'Cobrado':q.est==='abierto'||q.med==='saldo'&&q.op!=='contar'?'abiertos':'';
+  const tab=d!=='resumen'?'':q.est==='cobrado'?'Cobrado':q.est==='abierto'||q.med==='saldo'&&q.op!=='contar'?'Pendiente':'';
+  const D=q.dims||{},base={prov:uno(D.prov)||'',mon:uno(q.mon)||'',anio:mes?f.d.slice(0,4):'',mes:mes?f.d.slice(5,7):'',q:d==='resumen'?(q.texto||[]).join(' '):''};
+  const igual=(e,t)=>{const x=rows.filter(r=>(d==='resumen'||r.enCobro)&&slice(r)&&(d!=='resumen'||busca(r)&&(!t||(r.estado==='Cobrado')===(t==='Cobrado')))&&(d==='resumen'||pasaEstado(r,e)));return x.length===ids.size&&x.every(r=>ids.has(r.id))};
+  let e='',t='';pone(base);if(igual('',''));else if(igual(est,tab)){e=est;t=tab}else pone({ids,idsT:q.n&&q.op==='listar'?R.tit:R.chips.filter(c=>!/^(Resumen|Cantidad de|Registros$|Monto emitido$)/.test(c)).join(' · ')||l.length+' registros'});
+  $('#s-req').value='';$('#c-est').value=e;ovTab=t;go(v);renderAll();scrollTo(0,0);abrir(false);toast(`${MODS[d][1]}: ${l.length} ${l.length===1?'registro':'registros'} de tu pregunta`)}
+/* orden escrita: "llévame a Cobros", con o sin pregunta */
+function ordena(t){const o=typeof go==='function'&&CHAT.orden(t);if(!o)return false;pon('yo',esc(t));
+  const R=o.resto?CHAT.responder(o.resto,rows,ctx,today()):ult;const aviso=h=>{baja(pon('re',h));return true};
+  if(!R)return aviso('<p>Primero hazme una pregunta y te abro el módulo con esos registros.</p>');
+  if(R.tipo!=='dato'||!R.ids||!R.ids.length)return aviso(pinta(R));
+  const d=o.dest||(hay('cobros')&&enMod('cobros',R.ids).length?'cobros':'resumen');if(!hay(d))return aviso(`<p>No tienes acceso a ${MODS[d][1]}.</p>`);
+  if(!enMod(d,R.ids).length)return aviso(`<p>Esos registros todavía no están en ${MODS[d][1]}.</p>${irA(R)}`);
+  ctx=R.ctx;ult=R;aviso(pinta(R));abreMod(d,R);return true}
 function pon(cl,h){const d=document.createElement('div');d.className=cl;d.innerHTML=h;log.appendChild(d);return d}
 function baja(d){log.scrollTop=Math.max(0,d.offsetTop-log.offsetTop-12)}
-function responde(txt,R){const y=pon('yo',esc(txt));if(R){ctx=R.ctx;pon('re',pinta(R))}baja(y)}
-function limpia(){log.innerHTML='';acc=[];ctx=null;pon('re',ayuda())}
+function responde(txt,R){const y=pon('yo',esc(txt));if(R){ctx=R.ctx;if(R.ids)ult=R;pon('re',pinta(R))}baja(y)}
+function limpia(){log.innerHTML='';acc=[];ctx=ult=null;pon('re',ayuda())}
 function abrir(si){pan.hidden=!si;btn.hidden=si;btn.setAttribute('aria-expanded',si);if(si){if(!log.children.length)limpia();q.focus()}else btn.focus()}
 btn.onclick=()=>abrir(true);$('#ch-x').onclick=()=>abrir(false);$('#ch-new').onclick=()=>{limpia();q.focus()};
 pan.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();abrir(false)}});
-$('#ch-f').onsubmit=e=>{e.preventDefault();const t=q.value.trim();if(!t)return;q.value='';responde(t,CHAT.responder(t,rows,ctx,today()))};
+$('#ch-f').onsubmit=e=>{e.preventDefault();const t=q.value.trim();if(!t)return;q.value='';if(!ordena(t))responde(t,CHAT.responder(t,rows,ctx,today()))};
 log.addEventListener('click',e=>{const a=e.target.closest('[data-ab]');if(a)return openDlg(a.dataset.ab);
   const b=e.target.closest('[data-ch]');if(!b)return;const x=acc[+b.dataset.ch];
   if(x.mas){b.closest('.su').previousElementSibling.insertAdjacentHTML('beforeend',x.mas.slice(x.i,x.i+20).map(r=>x.f(r)).join(''));x.i+=20;if(x.i>=x.mas.length)b.closest('.su').remove();else b.textContent=`Ver más (${x.mas.length-x.i})`;return}
+  if(x.ir)return abreMod(x.ir,x.R);
   if(x.ver){const y=pon('yo',esc(x.t));pon('re',lista([...x.ver].sort((p,r)=>(r.fecha||'').localeCompare(p.fecha||'')),r=>ficha(r)));return baja(y)}
   responde(x.t,x.ctx?CHAT.seguir(x.ctx,rows,today()):CHAT.responder(x.q,rows,null,today()))});
 /* visible solo con sesión iniciada; al salir se borra la conversación, porque puede entrar otra persona */
-const lg=$('#login'),sesion=()=>{if(lg&&!lg.hidden){pan.hidden=btn.hidden=true;log.innerHTML='';acc=[];ctx=null}else if(pan.hidden)btn.hidden=false};
+const lg=$('#login'),sesion=()=>{if(lg&&!lg.hidden){pan.hidden=btn.hidden=true;log.innerHTML='';acc=[];ctx=ult=null;S.ids=null;S.idsT=''}else if(pan.hidden)btn.hidden=false};
 if(lg)new MutationObserver(sesion).observe(lg,{attributes:true,attributeFilter:['hidden']});sesion();
 })();

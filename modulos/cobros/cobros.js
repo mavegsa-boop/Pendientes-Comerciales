@@ -6,7 +6,7 @@ const pasaEstado=(r,fe)=>!fe||(fe==='abiertos'?r.estado!=='Cobrado':fe==='Vencid
 const docsDe=r=>[...new Set([r.factura,...(r.pagos||[]).map(p=>p.doc)].map(x=>String(x||'').trim()).filter(Boolean))];
 const docs=r=>docsDe(r).join(', ')||'—';
 function renderCobros(){
-  const fe=$('#c-est').value;$('#c-fin').hidden=!canP('gestion.finalizar');const base=rows.filter(r=>r.enCobro&&slice(r)),list=base.filter(r=>pasaEstado(r,fe));
+  const fe=$('#c-est').value;$('#c-fin').hidden=!canP('gestion.finalizar');const base=rows.filter(r=>r.enCobro&&slice(r)&&delChat(r)),list=base.filter(r=>pasaEstado(r,fe));
   list.sort((a,b)=>((a.estado==='Cobrado')-(b.estado==='Cobrado'))||(b.fecha||'').localeCompare(a.fecha||''));
   const ab=base.filter(r=>r.estado!=='Cobrado');const cobMes={};
   /* Cobrado en el periodo: pagos cuya FECHA DE PAGO cae en el mes/año elegido (sin filtro: el mes actual) */

@@ -177,7 +177,7 @@ function responder(txt,filas,ctx,hoy,hecha){
   const q=hecha||entender(txt,filas,ctx,hoy),R={tipo:'dato',q,ctx:q,chips:[],sug:[],avisos:[]};
   /* registro por código */
   if(q.cod){const l=filas.filter(r=>nm([r.f0,r.factura,...r.pagos.map(p=>p.doc)].join(' ')).split(/[^a-z0-9-]+/).includes(q.cod));
-    R.tit=l.length?(l.length===1?'Registro con ':l.length+' registros con ')+q.cod.toUpperCase():'No encontré '+q.cod.toUpperCase();R.lista=l;R.ficha=l.length===1;R.vacio=!l.length;if(!l.length)R.avisos.push('Revisa el número: no está como F0 ni como NC / Factura.');R.ctx=ctx;return R}
+    R.tit=l.length?(l.length===1?'Registro con ':l.length+' registros con ')+q.cod.toUpperCase():'No encontré '+q.cod.toUpperCase();R.lista=R.ids=l;R.chips=[q.cod.toUpperCase()];R.ficha=l.length===1;R.vacio=!l.length;if(!l.length)R.avisos.push('Revisa el número: no está como F0 ni como NC / Factura.');R.ctx=ctx;return R}
   const hayF=Object.keys(q.dims).length||q.fechas.length||q.mon.length||q.est||q.venc||q.texto.length||q.dias||q.rev!==null||q.f0!==null||q.fac!==null||q.fin||q.porv;
   if(!q.op&&!q.med&&!hayF)return{tipo:'nose',palabras:q.nose,ctx};
   /* la única palabra que filtraba no existe en los datos: mejor avisar que dar un total que no es lo pedido */
@@ -202,7 +202,9 @@ function responder(txt,filas,ctx,hoy,hecha){
   /* el mes puede estar en la descripción y no en la fecha */
   if(q.fechas.length===1&&q.fechas[0].mes){const w=MESN[q.fechas[0].mes-1],k=filas.filter(r=>pasa(r,{...q,texto:[...q.texto,w]},hoy,1)).length;
     if(k)R.sug.push({t:`Ver los que dicen "${w}" en la descripción (${k})`,q:null,ctx:{...q,fechas:[],texto:[...q.texto,w],op:'listar',ord:null,n:0,g:null,med:q.med==='n'?'saldo':q.med,est:null,pagos:false}})}
-  const ids=[...new Set(hs.map(h=>h.r))];R.total=ids.length;
+  const ids=[...new Set(hs.map(h=>h.r))];
+  /* registros que se abren en el módulo: los que explican la cifra (con saldo, o con algo cobrado) */
+  const util=!todo&&q.op!=='contar'&&(q.med==='saldo'||q.med==='cobrado')?ids.filter(r=>r[q.med]>0):ids;R.ids=util.length?util:ids;R.total=ids.length;
   const que=q.fin==='por'?' por finalizar gestión':q.fin==='si'?' con gestión finalizada':q.fac!==null?(q.fac?' con':' sin')+' NC / Factura':q.f0!==null?(q.f0?' con':' sin')+' F0':'';
   if(!hs.length){R.vacio=true;R.tit=q.venc?'No hay registros vencidos':'No hay registros'+(que||' con esos datos');const f=filas.map(r=>r.fecha).filter(Boolean).sort();if(q.fechas.length&&f.length)R.avisos.push('Los registros van del '+f[0].split('-').reverse().join('/')+' al '+f[f.length-1].split('-').reverse().join('/')+'.');return R}
   const cif=(o,k)=>ordM(Object.keys(o)).map(m=>({m,v:o[m][k],k})).filter(x=>k==='pct'||x.v);
@@ -212,7 +214,7 @@ function responder(txt,filas,ctx,hoy,hecha){
     else l.sort((a,b)=>f(b).localeCompare(f(a)));
     const tot=l.length;if(q.n&&q.ord!=='mayor'&&q.ord!=='menor')l=l.slice(0,q.n);
     R.tit=q.ord==='viejo'?(l.length===1?'El pendiente más antiguo':`Los ${l.length} pendientes más antiguos`):q.ord==='nuevo'?(l.length===1?'El más reciente':`Los ${l.length} más recientes`):q.ord?`Los ${q.n} de ${q.ord} ${MEDN[q.med].toLowerCase()}`+(ms.length>1?', en cada moneda':''):`${tot} ${q.pagos?(tot===1?'pago':'pagos'):(tot===1?'registro':'registros')+que}`;
-    if(!q.ord)R.sub=[cif(S,q.med),MEDN[q.med].toLowerCase()];if(q.pagos)R.pagos=l;else R.lista=l}
+    if(!q.ord)R.sub=[cif(S,q.med),MEDN[q.med].toLowerCase()];if(q.pagos)R.pagos=l;else R.lista=l;R.ids=[...new Set(l.map(x=>x.r||x))]}
   else if(q.op==='ranking'||q.op==='comparar'){
     const g=q.op==='comparar'?q.cg:q.g,gs=new Map();
     const de=h=>g==='mes'&&q.op==='comparar'?q.fechas.filter(f=>h.f>=f.d&&h.f.slice(0,10)<=f.h).map(f=>f.n[0].toUpperCase()+f.n.slice(1)):[clave(h,g)];
@@ -240,11 +242,19 @@ function responder(txt,filas,ctx,hoy,hecha){
     else{R.tit=MEDN[q.med];if(!R.cifras.length)R.cifras=ms.map(m=>({m,v:0,k:q.med}));
       if(q.med==='saldo'||q.med==='pct')R.cifras.forEach(c=>c.de=S[c.m].monto)}
     if(q.prom&&q.med!=='pct'&&!todo){R.tit+=': promedio por registro';R.cifras.forEach(c=>{c.v=red(c.v/new Set(hs.filter(h=>h.r.moneda===c.m).map(h=>h.r)).size);delete c.de})}
-    R.nreg=ids.length;R.ver=ids}
+    R.nreg=ids.length;R.ver=R.ids}
   if(R.ver&&R.ver.length>1&&q.op==='total'&&!(q.dims.prov&&q.dims.prov.length===1))R.sug.push({t:'Ver por proveedor',ctx:{...q,op:'ranking',g:'prov',med:q.med}});
   if(q.op==='total'&&!q.fechas.length)R.sug.push({t:'Ver por mes',ctx:{...q,op:'ranking',g:'mes'}});
   if(q.op==='ranking')for(const k of['monto','cobrado','saldo'])if(k!==q.med)R.sug.push({t:MEDN[k],ctx:{...q,med:k,est:k==='saldo'?q.est:null}});
   return R}
 /* responde desde un entendimiento ya armado (botones de sugerencia) */
 const seguir=(c,filas,hoy)=>responder(c.op==='listar'?'lista':'por '+(c.g||''),filas,null,hoy,{...c,nose:[],dudas:[]});
-return{responder,seguir,nm}})();
+/* "llévame a Cobros con las F0 por finalizar": separa la orden de la pregunta. null si no pide abrir nada */
+const ORDEN=/\b(?:me |lo |los )?(?:llev\w+|mand\w+|envi(?:a|ame|es|e)|abr(?:e|eme|elo|elos|ir|irlo|irlos|as|a)|dirig\w+|redirig\w+|ir|vamos|pas(?:ame|es)|ve|ver|verlo|verlos|muestr\w+|filtr(?:a|ame|alo|alos|ar))\b/;
+const LUGAR=/\b(?:(?:a|al|en|el|hacia|del) )*(?:(?:modulo|pantalla|seccion)(?: de)?(?: (cobros|resumen|reportes))?|(?:a|en|al) (cobros|resumen|reportes))\b/;
+function orden(txt){let t=nm(txt).replace(/[¿?¡!.,]/g,' ').replace(/\s+/g,' ').trim();
+  const l=LUGAR.exec(t),o=ORDEN.exec(t),f=/^(?:me )?filtr(?:a|ame|alo|alos|ar)\b/.test(t);if(!o||!l&&!f)return null;
+  t=t.replace(l?l[0]:/$^/,' ').replace(ORDEN,' ').replace(/\b(si|te|le|pidiera|pido|puedes|podrias|quiero|que|por favor|porfa|con|el|la|los|las|eso|esos|esas|ese|esa|esto|estos|filtros?|filtrad[oa]s?|aplicad[oa]s?|realizad[oa]s?|hech[oa]s?|hice|pregunta|respuesta|registros|resultados?|ya|ahi|alli|de|en|un|una|se|y)\b/g,m=>/^(de|con|que|en|y|la|los|las|el)$/.test(m)?m:' ').replace(/\s+/g,' ').trim();
+  const queda=t.split(' ').some(w=>w&&!CHAT_VACIAS.has(w)||/^(estados?|proveedor(es)?|facturas?|f0|vencid[oa]s?|parciales?|pendientes?)$/.test(w));
+  return{dest:l&&(l[1]||l[2])||'',resto:queda?t:''}}
+return{responder,seguir,orden,nm}})();

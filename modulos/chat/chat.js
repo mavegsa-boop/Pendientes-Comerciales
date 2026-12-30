@@ -1,13 +1,14 @@
 /* Módulo Chat: ventana de preguntas. Solo dibuja; entender y calcular está en motor.js.
    Usa los registros que el usuario ya puede ver (rows): no consulta al servidor ni cambia datos. */
+let CHAT_PAUSA=800; /* milisegundos que Mavi "escribe" antes de responder */
 (function(){
 const log=$('#ch-log'),pan=$('#ch-pan'),btn=$('#ch-btn'),q=$('#ch-q');let ctx=null,acc=[],ult=null;
 const EJ=['Cuánto nos falta cobrar','Qué proveedor debe más','Cuánto cobramos este mes','Los 5 pendientes más antiguos','Cobrado octubre vs noviembre','Cuántos pendientes hay por área'];
 const CAMP=['Estados','Proveedores','Facturas','Sin factura','Por finalizar gestión','Áreas','Tipos','Responsables','Última modificación'];
 const f2=s=>s?fdate(s):'Sin fecha',val=(c)=>c.k==='pct'?c.v.toFixed(1).replace(/\.0$/,'')+'%':fmt(c.v,c.m),moneda=m=>MONN[m]||({EUR:'Euros'})[m]||m;
 const botones=l=>l.length?`<div class="su">${l.map(x=>`<button type="button" data-ch="${acc.push(x)-1}">${esc(x.t)}</button>`).join('')}</div>`:'';
-const ejemplos=()=>botones(EJ.map(t=>({t,q:t})));
-const ayuda=()=>`<p>Escribe con tus palabras: proveedor, área, tipo, responsable, mes, moneda o parte de la descripción. También el F0 o la NC / Factura.</p>${ejemplos()}`;
+const ayuda=()=>`<p>Puedes preguntarme, por ejemplo:</p>${botones([...EJ,...CAMP].map(t=>({t,q:t})))}`;
+const saludo=()=>`<p>Hola${ST&&ST.me.nombre?', '+esc(ST.me.nombre.split(' ')[0]):''}. Soy Mavi.</p>`,puntos='<span class="pts" role="status" aria-label="Escribiendo"><i></i><i></i><i></i></span>',verEj=()=>botones([{t:'Ver ejemplos',ej:1}]);
 function ficha(r,abierta){const d=[['Tipo',r.concepto],['Área',[r.area,r.subarea].filter(Boolean).join(' / ')],['Registro',f2(r.fecha)],['Monto',fmt(r.monto,r.moneda)],['Cobrado',fmt(r.cobrado,r.moneda)],['Saldo',fmt(r.saldo,r.moneda)],['Estado',r.estado],['Forma de cobro',r.forma],['Responsable',r.resp],['F0',r.f0],['NC / Factura',r.factura],['Gestión',r.gestionFin==='SI'?'Finalizada':''],['Vence',r.venc?f2(r.venc):''],['Descripción',r.detalle]].filter(x=>x[1]);
   return`<details${abierta?' open':''}><summary><b>${esc(r.prov)}</b><span class="n">${esc(fmt(r.saldo>0?r.saldo:r.monto,r.moneda))}</span><small>${esc(f2(r.fecha))} · ${r.saldo>0?'saldo':'monto'} · ${esc(r.estado)}${r.detalle?' · '+esc(r.detalle):''}</small></summary><dl>${d.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${typeof openDlg==='function'&&r.enCobro&&ok('cobros')?`<button type="button" class="ab" data-ab="${esc(r.id)}">Abrir en Cobros</button>`:''}</details>`}
 const pago=h=>`<details><summary><b>${esc(h.r.prov)}</b><span class="n">${esc(fmt(h.cob,h.r.moneda))}</span><small>${esc(f2(h.f))}${h.p.doc?' · '+esc(h.p.doc):''}${h.r.detalle?' · '+esc(h.r.detalle):''}</small></summary>${ficha(h.r,1).replace(/^<details open><summary>.*?<\/summary>/,'').replace(/<\/details>$/,'')}</details>`;
@@ -19,8 +20,8 @@ function tabla(t,R){const mx=Math.max(...t.filas.map(x=>x.v),0),pc=R.med==='pct'
 function pinta(R){
   if(R.tipo==='ayuda')return ayuda();
   if(R.tipo==='gracias')return'<p>De nada.</p>';
-  if(R.tipo==='nose')return`<p>No entendí la pregunta${R.palabras.length?`: no encontré ${R.palabras.map(w=>'"'+esc(w)+'"').join(' ni ')} en los registros`:''}. Puedes preguntar por:</p>${botones([...CAMP,...EJ.slice(0,3)].map(t=>({t,q:t})))}`;
-  if(R.tipo==='noesta')return`<p>No encontré ${R.palabras.map(w=>'"'+esc(w)+'"').join(' ni ')} en los registros que puedes ver. Puedes preguntar por:</p>${botones([...R.sug,...CAMP.map(t=>({t,q:t}))])}`;
+  if(R.tipo==='nose')return`<p>No entendí la pregunta${R.palabras.length?`: no encontré ${R.palabras.map(w=>'"'+esc(w)+'"').join(' ni ')} en los registros`:''}. Prueba con otras palabras.</p>${verEj()}`;
+  if(R.tipo==='noesta')return`<p>No encontré ${R.palabras.map(w=>'"'+esc(w)+'"').join(' ni ')} en los registros que puedes ver.</p>${botones([...R.sug,{t:'Ver ejemplos',ej:1}])}`;
   let h=R.avisos.map(a=>`<div class="av">${esc(a)}</div>`).join('');
   h+=`<div class="tit">${esc(R.tit)}</div>`;
   if(R.nota)h+=`<p>${esc(R.nota)}</p>`;
@@ -53,10 +54,11 @@ function abreMod(d,R){const l=enMod(d,R.ids),ids=new Set(l.map(r=>r.id)),q=R.q||
 /* preguntas sobre cambios: pide el historial al servidor (el mismo de F6) solo cuando hace falta */
 let prevH=null;
 function historia(t){const sig=prevH&&/^(y|e|ahora) /.test(CHAT.nm(t).replace(/[¿?¡!]/g,'').trim())&&!CHAT.orden(t);if(!CAMBIOS.es(t)&&!sig){prevH=null;return false}
-  const y=pon('yo',esc(t)),d=pon('re','<p>Buscando en el historial…</p>');baja(y);
-  (async()=>{try{if(!HG||HG_ST!==ST||!HG.completo)await cargaGlobal();if(!d.isConnected)return;
+  const y=pon('yo',esc(t)),d=pon('re',puntos);baja(y);
+  piensa(1);
+  (async()=>{try{await cargaGlobal();if(!d.isConnected)return;
     const R=CAMBIOS.responder(t,rows,HG.lista,c=>c?nomU(c,HG.nombres):'',today(),sig?prevH:null);if(!HG.completo)R.avisos.push('El servidor no devolvió el historial completo: faltan los registros eliminados.');
-    prevH=R.q;if(R.ids&&R.ids.length)ult=R;d.innerHTML=pinta(R)}catch(e){d.innerHTML='<p>No pude leer el historial. Intenta de nuevo.</p>';console.error(e)}baja(y)})();
+    prevH=R.q;if(R.ids&&R.ids.length)ult=R;d.innerHTML=pinta(R)}catch(e){d.innerHTML='<p>No pude leer el historial. Intenta de nuevo.</p>';console.error(e)}finally{piensa(0)}baja(y)})();
   return true}
 /* orden escrita: "llévame a Cobros", con o sin pregunta */
 function ordena(t){const o=typeof go==='function'&&CHAT.orden(t);if(!o)return false;pon('yo',esc(t));
@@ -66,22 +68,33 @@ function ordena(t){const o=typeof go==='function'&&CHAT.orden(t);if(!o)return fa
   const d=o.dest||(hay('cobros')&&enMod('cobros',R.ids).length?'cobros':'resumen');if(!hay(d))return aviso(`<p>No tienes acceso a ${MODS[d][1]}.</p>`);
   if(!enMod(d,R.ids).length)return aviso(`<p>Esos registros todavía no están en ${MODS[d][1]}.</p>${irA(R)}`);
   ctx=R.ctx;ult=R;aviso(pinta(R));abreMod(d,R);return true}
-function pon(cl,h){const d=document.createElement('div');d.className=cl;d.innerHTML=h;log.appendChild(d);return d}
+/* al enviar: aparece la pregunta, Mavi "escribe" un momento y luego responde */
+const piensa=si=>pan.querySelector('.mavi').classList.toggle('piensa',!!si);
+let yaDijo=null,ocup=false;
+function pregunta(txt,fn){if(ocup)return false;ocup=true;const y=pon('yo',esc(txt)),d=pon('re',puntos);piensa(1);baja(y);
+  setTimeout(()=>{ocup=false;piensa(0);if(!y.isConnected)return;d.remove();yaDijo=y;try{fn()}finally{yaDijo=null}},CHAT_PAUSA);return true}
+/* lo que no entendió se guarda en Chat_Pendientes para que el administrador le enseñe la palabra */
+function anota(txt,R){if(ST&&Array.isArray(ST.catalogos.chat)&&(R.tipo==='nose'||R.tipo==='noesta'||(R.avisos||[]).some(a=>/^No encontré/.test(a))))rpc('chatNoEntendida',[token,txt]).catch(()=>{})}
+const trad=t=>CHAT.traduce(t,ST&&ST.catalogos.chat);
+function pon(cl,h){if(cl==='yo'&&yaDijo)return yaDijo;const d=document.createElement('div');d.className=cl;d.innerHTML=h;log.appendChild(d);return d}
 function baja(d){log.scrollTop=Math.max(0,d.offsetTop-log.offsetTop-12)}
 function responde(txt,R){const y=pon('yo',esc(txt));if(R){ctx=R.ctx;if(R.ids)ult=R;pon('re',pinta(R))}baja(y)}
-function limpia(){log.innerHTML='';acc=[];ctx=ult=prevH=null;pon('re',ayuda())}
+function limpia(){log.innerHTML='';acc=[];ctx=ult=prevH=null;pon('re',saludo())}
 function abrir(si){pan.hidden=!si;btn.hidden=si;btn.setAttribute('aria-expanded',si);if(si){if(!log.children.length)limpia();q.focus()}else btn.focus()}
 btn.onclick=()=>abrir(true);$('#ch-x').onclick=()=>abrir(false);$('#ch-new').onclick=()=>{limpia();q.focus()};
 pan.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();abrir(false)}});
-$('#ch-f').onsubmit=e=>{e.preventDefault();const t=q.value.trim();if(!t)return;q.value='';if(!ordena(t)&&!historia(t))responde(t,CHAT.responder(t,rows,ctx,today()))};
+$('#ch-f').onsubmit=e=>{e.preventDefault();const o=q.value.trim(),t=trad(o);if(!o||!pregunta(o,()=>{if(ordena(t)||historia(t))return;const R=CHAT.responder(t,rows,ctx,today());anota(o,R);responde(o,R)}))return;q.value=''};
 log.addEventListener('click',e=>{const a=e.target.closest('[data-ab]');if(a)return openDlg(a.dataset.ab);
   const b=e.target.closest('[data-ch]');if(!b)return;const x=acc[+b.dataset.ch];
   if(x.mas){b.closest('.su').previousElementSibling.insertAdjacentHTML('beforeend',x.mas.slice(x.i,x.i+20).map(r=>x.f(r)).join(''));x.i+=20;if(x.i>=x.mas.length)b.closest('.su').remove();else b.textContent=`Ver más (${x.mas.length-x.i})`;return}
   if(x.hg){abrir(false);drawer(true);return drModo('all')}
   if(x.ir)return abreMod(x.ir,x.R);
-  if(x.ver){const y=pon('yo',esc(x.t));pon('re',lista([...x.ver].sort((p,r)=>(r.fecha||'').localeCompare(p.fecha||'')),r=>ficha(r)));return baja(y)}
-  if(x.q&&historia(x.q))return;
-  responde(x.t,x.ctx?CHAT.seguir(x.ctx,rows,today()):CHAT.responder(x.q,rows,null,today()))});
+  pregunta(x.t,()=>{
+    if(x.ej){const y=pon('yo','');pon('re',ayuda());return baja(y)}
+    if(x.ver){const y=pon('yo','');pon('re',lista([...x.ver].sort((p,r)=>(r.fecha||'').localeCompare(p.fecha||'')),r=>ficha(r)));return baja(y)}
+    if(x.q&&historia(x.q))return;
+    responde(x.t,x.ctx?CHAT.seguir(x.ctx,rows,today()):CHAT.responder(x.q,rows,null,today()))})});
+btn.insertAdjacentHTML('afterbegin',mavi());pan.insertAdjacentHTML('afterbegin',mavi());
 /* visible solo con sesión iniciada; al salir se borra la conversación, porque puede entrar otra persona */
 const lg=$('#login'),sesion=()=>{if(lg&&!lg.hidden){pan.hidden=btn.hidden=true;log.innerHTML='';acc=[];ctx=ult=prevH=null;S.ids=null;S.idsT=''}else if(pan.hidden)btn.hidden=false};
 if(lg)new MutationObserver(sesion).observe(lg,{attributes:true,attributeFilter:['hidden']});sesion();

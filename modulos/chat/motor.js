@@ -259,4 +259,9 @@ function orden(txt){let t=nm(txt).replace(/[¿?¡!.,]/g,' ').replace(/\s+/g,' ')
   return{dest:l&&(l[1]||l[2])||'',resto:queda?t:''}}
 /* registros que cumplen los filtros de una pregunta, sin fechas (lo usa cambios.js) */
 const filtra=(q,filas,hoy)=>q.cod?filas.filter(r=>nm([r.f0,r.factura,...r.pagos.map(p=>p.doc)].join(' ')).split(/[^a-z0-9-]+/).includes(q.cod)):filas.filter(r=>pasa(r,{mon:[],est:null,rev:null,f0:null,fac:null,...q,fechas:[]},hoy,1));
-return{responder,seguir,orden,entender,filtra,nm}})();
+/* palabras agregadas por el administrador (hoja Dim_Chat): reemplaza cada una por su significado */
+const traduce=(txt,l)=>{if(!l||!l.length)return txt;let t=nm(txt);const o=t;
+  for(const x of[...l].sort((a,b)=>b.palabra.length-a.palabra.length)){const p=nm(x.palabra).trim(),s=nm(x.significa).trim();if(!p)continue;
+    t=t.replace(new RegExp('(^|[^a-z0-9])'+p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=[^a-z0-9]|$)','g'),(m,a)=>a+(s==='ignorar'?'':s))}
+  return t===o?txt:t.replace(/ +/g,' ').trim()};
+return{responder,seguir,orden,entender,filtra,nm,traduce}})();

@@ -1,7 +1,9 @@
-<!-- Chat: responde preguntas sobre los registros. Motor en motor.js, vocabulario en palabras.js -->
-<button type="button" id="ch-btn" hidden aria-expanded="false" aria-controls="ch-pan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg><span>Preguntar</span></button>
-<div id="ch-pan" role="dialog" aria-label="Preguntar a los registros" hidden>
-  <header><b>Pregunta por tus registros</b><button type="button" id="ch-new">Limpiar</button><button type="button" id="ch-x" aria-label="Cerrar">×</button></header>
+<!-- Chat con Mavi: responde sobre los registros. Motor en motor.js, vocabulario en palabras.js y en la hoja Dim_Chat -->
+<button type="button" id="ch-btn" hidden aria-expanded="false" aria-controls="ch-pan"><span>Conversar</span></button>
+<div id="ch-pan" role="dialog" aria-label="Conversar con Mavi" hidden>
+  <div id="ch-caja">
+  <header><b>Mavi</b><button type="button" id="ch-new">Limpiar</button><button type="button" id="ch-x" aria-label="Cerrar">×</button></header>
   <div id="ch-log" aria-live="polite" tabindex="0"></div>
-  <form id="ch-f"><input id="ch-q" type="text" maxlength="200" autocomplete="off" placeholder="Ej. cuánto debe Eternit" aria-label="Escribe tu pregunta"><button type="submit">Enviar</button></form>
+  <form id="ch-f"><input id="ch-q" type="text" maxlength="200" autocomplete="off" aria-label="Escribe tu mensaje"><button type="submit">Enviar</button></form>
+  </div>
 </div>

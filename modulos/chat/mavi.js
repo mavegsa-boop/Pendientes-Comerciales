@@ -1,0 +1,6 @@
+/* Mavi, la mascota del chat. La imagen original está partida en dos capas (cuerpo y cabeza)
+   y los ojos y la mano se dibujan aquí, para que el CSS pueda moverlos (ver "Mavi" en chat.css).
+   Estados: normal (saluda, parpadea y mira a los lados) y .piensa (mientras escribe). */
+const MAVI_IMG=f=>`modulos/chat/mavi-${f}.webp?v=${encodeURIComponent(APP_CONFIG.VERSION||'1')}`;
+const maviOjo=(x,y)=>`<g class="mv-ojo"><ellipse cx="${x}" cy="${y}" rx="18" ry="35"/><ellipse cx="${x+1}" cy="${y-15}" rx="7" ry="10" fill="#fff"/></g>`;
+const mavi=()=>`<svg class="mavi" viewBox="0 0 880 650" role="img" aria-label="Mavi"><g class="mv-mano" fill="#fff" stroke="#15181c" stroke-width="8" stroke-linejoin="round"><path d="M150 700 C120 600 95 520 92 440 L158 424 C170 500 200 580 250 650 Z"/><path d="M90 446 C62 430 34 404 26 382 C20 364 40 354 54 368 L74 386 C64 350 54 312 52 286 C51 266 74 262 79 282 L94 340 C92 304 92 270 96 246 C99 228 122 229 123 248 L125 334 C130 304 137 278 145 258 C152 242 173 249 169 267 L156 344 C166 324 176 308 187 296 C200 285 215 297 206 312 C190 342 178 384 162 432 C140 456 110 458 90 446 Z"/></g><g class="mv-cab"><image href="${MAVI_IMG('cabeza')}" x="100" width="780" height="650"/><g class="mv-mira">${maviOjo(472,255)}${maviOjo(573,250)}</g></g><image href="${MAVI_IMG('cuerpo')}" x="100" width="780" height="650"/></svg>`;

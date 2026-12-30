@@ -44,11 +44,11 @@
 .gf-l{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;margin-bottom:10px}.gf-l i,.gf-c i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;flex:none}
 .gf-f{display:grid;grid-template-columns:minmax(90px,250px) minmax(0,1fr);gap:12px;align-items:center;font-size:12px;min-height:30px}.gf-n{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gf-p{display:flex;align-items:center;gap:8px;padding-right:0}.gf-p b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none;width:104px}.gf-p{display:grid;grid-template-columns:minmax(0,1fr) auto}.gf-b{display:flex;gap:2px;height:18px}.gf-b i{min-width:1px}.gf-b i:last-child{border-radius:0 4px 4px 0}
-.gf-svg{display:block;max-width:100%;overflow:visible}.gf-svg text{font:11px "Inter",sans-serif;fill:var(--mut);font-variant-numeric:tabular-nums}.gf-svg text.v{font-weight:600;fill:var(--ink)}
+.gf-x{overflow-x:auto}.gf-svg{display:block;overflow:visible}.gf-svg text{font:11px "Inter",sans-serif;fill:var(--mut);font-variant-numeric:tabular-nums}.gf-svg text.v{font-weight:600;fill:var(--ink)}
 .gf-c{display:flex;flex-wrap:wrap;gap:24px;align-items:center}.gf-c ul{list-style:none;margin:0;padding:0;flex:1 1 260px;max-width:560px;font-size:13px}.gf-c li{display:grid;grid-template-columns:10px minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.gf-c li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gf-c li b{font-variant-numeric:tabular-nums}.gf-c em{font-style:normal;color:var(--mut);text-align:right}
 .gf-tip{position:fixed;z-index:45;pointer-events:none;background:#10242f;color:#fff;border-radius:8px;padding:8px 11px;font-size:12px;max-width:280px}.gf-tip b,.gf-tip span{display:block}.gf-tip b{font-size:14px;font-variant-numeric:tabular-nums}
 #gf-out [data-tip]:hover{filter:brightness(1.12)}
 @media(max-width:600px){.gf-f{grid-template-columns:minmax(0,1fr);gap:3px;padding:6px 0}.gf-n{text-align:left}.vistas button,.gf-tipos button,.gf-bar select{min-height:44px}.gf-bar select{font-size:16px}}
-#v-reportes.graf :is(#rp-med,#rp-flip,#rp-exp,#rp-xls,#pv,.chip:has([data-ft])){display:none}
+#v-reportes.graf :is(#rp-med,#rp-exp,#rp-xls,#pv,.chip:has([data-ft])){display:none}
 #v-reportes :is(.vistas,.gf-tipos) button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:#fff}
 #v-reportes .vistas button{padding:0 13px;border-radius:8px 0 0 8px}#v-reportes .vistas button+button{border-radius:0 8px 8px 0}#v-reportes .gf-tipos button{padding:0}

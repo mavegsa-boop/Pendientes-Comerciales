@@ -61,7 +61,7 @@ function entender(txt,filas,ctx,hoy){
   /* texto entre comillas: se busca tal cual en la descripción */
   t=t.replace(/["“”']([^"“”']{2,})["“”']/g,(_,x)=>{q.texto.push(x.trim().replace(/[^a-z0-9]+/g,' '));return' '});
   for(const[a,b]of Object.entries(CHAT_SINONIMOS))t=/^[a-z]/.test(a)?t.replace(new RegExp('(^|[^a-z0-9])'+a+'(?=[^a-z0-9]|$)','g'),'$1'+b):t.split(a).join(b);
-  t=t.replace(/\s+/g,' ').replace(/\b(tipos?|formas?|estados?|clases?|areas?) (de |del |de los )?(pendientes?|cobros?|pagos?|registros?)\b/g,'$1');
+  t=t.replace(/\b(?:muestr|mostr)[a-z]+/g,'muestra').replace(/\s+/g,' ').replace(/\b(tipos?|formas?|estados?|clases?|areas?) (de |del |de los )?(pendientes?|cobros?|pagos?|registros?)\b/g,'$1');
   /* códigos: F0-146, F055-157050 */
   const c=/\b([a-z]{1,3}\d{0,4}-\d{1,9})\b/.exec(t);if(c&&filas.some(r=>nm([r.f0,r.factura,...r.pagos.map(p=>p.doc)].join(' ')).includes(c[1]))){q.cod=c[1];t=t.replace(c[1],' ')}
   else if(c&&/^f\d/.test(c[1])){q.cod=c[1];t=t.replace(c[1],' ')}
@@ -264,4 +264,4 @@ const traduce=(txt,l)=>{if(!l||!l.length)return txt;let t=nm(txt);const o=t;
   for(const x of[...l].sort((a,b)=>b.palabra.length-a.palabra.length)){const p=nm(x.palabra).trim(),s=nm(x.significa).trim();if(!p)continue;
     t=t.replace(new RegExp('(^|[^a-z0-9])'+p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=[^a-z0-9]|$)','g'),(m,a)=>a+(s==='ignorar'?'':s))}
   return t===o?txt:t.replace(/ +/g,' ').trim()};
-return{responder,seguir,orden,entender,filtra,nm,traduce}})();
+return{responder,seguir,orden,entender,filtra,nm,traduce,fechas,partes,parecido}})();

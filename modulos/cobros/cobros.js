@@ -56,7 +56,7 @@ $('#p-cant').addEventListener('input',()=>{const r=rows.find(x=>x.id===current);
 $('#f-pay').addEventListener('submit',async e=>{e.preventDefault();const r=rows.find(x=>x.id===current);if(!r)return;
   const m=r2(+$('#p-monto').value);const pe=$('#p-edit').value;
   const req=$('#p-reqf0').checked,doc=$('#p-doc').value.trim(),nota=$('#p-nota').value.trim();
-  /* NC / Factura se guarda siempre en la columna factura del registro (la misma de Nuevo pendiente) y se copia al pago.
+  /* NC / Factura se guarda siempre en la columna factura del registro y se copia al pago.
      Al editar un pago, la factura del registro solo cambia si era la de ese pago. Nota: sin monto queda en el registro; con monto pasa al pago */
   const fac=String(r.factura||''),pago0=pe?r.pagos.find(x=>x.id===pe):null;
   const dat={factura:!pe||(fac&&pago0&&pago0.doc===fac)?doc:fac,docCobro:'',notaCobro:pe?String(r.notaCobro||''):m>0?'':nota,f0:req?$('#p-f0').value.trim():'',reqF0:req?'SI':'NO'};

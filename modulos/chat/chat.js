@@ -1,6 +1,6 @@
 /* Módulo Chat: ventana de preguntas. Solo dibuja; entender y calcular está en motor.js.
    Usa los registros que el usuario ya puede ver (rows): no consulta al servidor ni cambia datos. */
-let CHAT_PAUSA=800; /* milisegundos que Mavi "escribe" antes de responder */
+let CHAT_PAUSA=1300; /* milisegundos que Mavi "escribe" antes de responder */
 (function(){
 const log=$('#ch-log'),pan=$('#ch-pan'),btn=$('#ch-btn'),q=$('#ch-q');let ctx=null,acc=[],ult=null;
 const EJ=['Cuánto nos falta cobrar','Qué proveedor debe más','Cuánto cobramos este mes','Los 5 pendientes más antiguos','Cobrado octubre vs noviembre','Cuántos pendientes hay por área'];
@@ -58,7 +58,7 @@ function historia(t){const sig=prevH&&/^(y|e|ahora) /.test(CHAT.nm(t).replace(/[
   piensa(1);
   (async()=>{try{await cargaGlobal();if(!d.isConnected)return;
     const R=CAMBIOS.responder(t,rows,HG.lista,c=>c?nomU(c,HG.nombres):'',today(),sig?prevH:null);if(!HG.completo)R.avisos.push('El servidor no devolvió el historial completo: faltan los registros eliminados.');
-    prevH=R.q;if(R.ids&&R.ids.length)ult=R;d.innerHTML=pinta(R)}catch(e){d.innerHTML='<p>No pude leer el historial. Intenta de nuevo.</p>';console.error(e)}finally{piensa(0)}baja(y)})();
+    prevH=R.q;if(R.ids&&R.ids.length)ult=R;d.innerHTML=pinta(R)}catch(e){d.innerHTML='<p>No pude leer el historial. Intenta de nuevo.</p>';console.error(e)}finally{if(mv().classList.contains('piensa'))gesto('habla')}baja(y)})();
   return true}
 /* orden escrita: "llévame a Cobros", con o sin pregunta */
 function ordena(t){const o=typeof go==='function'&&CHAT.orden(t);if(!o)return false;pon('yo',esc(t));
@@ -69,7 +69,10 @@ function ordena(t){const o=typeof go==='function'&&CHAT.orden(t);if(!o)return fa
   if(!enMod(d,R.ids).length)return aviso(`<p>Esos registros todavía no están en ${MODS[d][1]}.</p>${irA(R)}`);
   ctx=R.ctx;ult=R;aviso(pinta(R));abreMod(d,R);return true}
 /* al enviar: aparece la pregunta, Mavi "escribe" un momento y luego responde */
-const piensa=si=>pan.querySelector('.mavi').classList.toggle('piensa',!!si);
+const mv=()=>pan.querySelector('.mavi');let gT=0;
+const piensa=si=>{clearTimeout(gT);mv().classList.remove('habla','duda');mv().classList.toggle('piensa',!!si)};
+/* al responder habla un momento; si no entendió, duda */
+const gesto=g=>{piensa(0);mv().classList.add(g);gT=setTimeout(()=>mv().classList.remove(g),g==='duda'?2600:1700)};
 let yaDijo=null,ocup=false;
 function pregunta(txt,fn){if(ocup)return false;ocup=true;const y=pon('yo',esc(txt)),d=pon('re',puntos);piensa(1);baja(y);
   setTimeout(()=>{ocup=false;piensa(0);if(!y.isConnected)return;d.remove();yaDijo=y;try{fn()}finally{yaDijo=null}},CHAT_PAUSA);return true}
@@ -78,7 +81,7 @@ function anota(txt,R){if(ST&&Array.isArray(ST.catalogos.chat)&&(R.tipo==='nose'|
 const trad=t=>CHAT.traduce(t,ST&&ST.catalogos.chat);
 function pon(cl,h){if(cl==='yo'&&yaDijo)return yaDijo;const d=document.createElement('div');d.className=cl;d.innerHTML=h;log.appendChild(d);return d}
 function baja(d){log.scrollTop=Math.max(0,d.offsetTop-log.offsetTop-12)}
-function responde(txt,R){const y=pon('yo',esc(txt));if(R){ctx=R.ctx;if(R.ids)ult=R;pon('re',pinta(R))}baja(y)}
+function responde(txt,R){const y=pon('yo',esc(txt));if(R){ctx=R.ctx;if(R.ids)ult=R;pon('re',pinta(R));gesto(R.tipo==='nose'||R.tipo==='noesta'?'duda':'habla')}baja(y)}
 function limpia(){log.innerHTML='';acc=[];ctx=ult=prevH=null;pon('re',saludo())}
 function abrir(si){pan.hidden=!si;btn.hidden=si;btn.setAttribute('aria-expanded',si);if(si){if(!log.children.length)limpia();q.focus()}else btn.focus()}
 btn.onclick=()=>abrir(true);$('#ch-x').onclick=()=>abrir(false);$('#ch-new').onclick=()=>{limpia();q.focus()};

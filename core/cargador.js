@@ -1,7 +1,7 @@
 /* Cargador: arma la app a partir de los módulos.
    Para agregar un módulo nuevo: crea modulos/<nombre>/ con vista.html, <nombre>.js
    (y <nombre>.css si lo necesita) y agrégalo a la lista MODULOS.
-   extra: otros .js de la misma carpeta que se cargan después del principal. */
+   extra: otros .js de la misma carpeta que se cargan después del principal (antes: los que van primero). */
 const MODULOS=[
   {id:'login',css:true},
   {id:'resumen'},
@@ -12,7 +12,8 @@ const MODULOS=[
   {id:'reportes',css:true,extra:['graficas']},
   {id:'reporte-bi'},
   {id:'usuarios',css:true},
-  {id:'novedades'}
+  {id:'novedades'},
+  {id:'chat',css:true,antes:['palabras','motor']}
 ];
 const CORE_JS=['util','ui','estado','api','catalogos','navegacion','segmentadores','historial','tablas','archivos','deshacer','refresco'];
 
@@ -29,7 +30,7 @@ const CORE_JS=['util','ui','estado','api','catalogos','navegacion','segmentadore
     for(const h of vistas){const t=document.createElement('template');t.innerHTML=h;for(const el of [...t.content.children])(el.tagName==='SECTION'?main:document.body).appendChild(el)}
     /* 2) lógica: primero el núcleo, luego cada módulo, al final el inicio */
     for(const f of CORE_JS)await js(`core/${f}.js`);
-    for(const m of MODULOS)for(const f of [m.id,...(m.extra||[])])await js(`modulos/${m.id}/${f}.js`);
+    for(const m of MODULOS)for(const f of [...(m.antes||[]),m.id,...(m.extra||[])])await js(`modulos/${m.id}/${f}.js`);
     await js('core/inicio.js');
   }
   iniciar().catch(e=>{const s=document.getElementById('status');if(s)s.textContent='Error al cargar la app: '+e.message+'. Recarga la página.';console.error(e)});

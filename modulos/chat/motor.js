@@ -6,9 +6,11 @@ const nm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowe
 const red=n=>Math.round(n*100)/100,pad=n=>String(n).padStart(2,'0');
 const MESN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'];
 const MEDN={saldo:'Saldo por cobrar',cobrado:'Cobrado',monto:'Monto emitido',pct:'Porcentaje cobrado',n:'Registros'};
-const DIMS={prov:['Proveedor',r=>r.prov],area:['Área',r=>r.area],sub:['Subárea',r=>r.subarea],concepto:['Tipo de pendiente',r=>r.concepto],forma:['Forma de cobro',r=>r.forma],resp:['Responsable',r=>r.resp]};
-const GRUPO={proveedor:'prov',proveedores:'prov',mes:'mes',meses:'mes',area:'area',areas:'area',tipo:'concepto',tipos:'concepto',concepto:'concepto',conceptos:'concepto',estado:'estado',estados:'estado',responsable:'resp',responsables:'resp',forma:'forma',formas:'forma'};
-const GN={prov:'proveedor',mes:'mes',area:'área',sub:'subárea',concepto:'tipo',estado:'estado',resp:'responsable',forma:'forma de cobro',moneda:'moneda'};
+const DIMS={prov:['Proveedor',r=>r.prov],area:['Área',r=>r.area],sub:['Subárea',r=>r.subarea],concepto:['Tipo de pendiente',r=>r.concepto],forma:['Forma de cobro',r=>r.forma],resp:['Responsable',r=>r.resp],clase:['Clase',r=>r.clase]};
+const GRUPO={proveedor:'prov',proveedores:'prov',mes:'mes',meses:'mes',area:'area',areas:'area',tipo:'concepto',tipos:'concepto',concepto:'concepto',conceptos:'concepto',estado:'estado',estados:'estado',responsable:'resp',responsables:'resp',forma:'forma',formas:'forma',subarea:'sub',subareas:'sub',moneda:'moneda',monedas:'moneda',clase:'clase',clases:'clase'};
+const PL={prov:'proveedores',mes:'meses',area:'áreas',sub:'subáreas',concepto:'tipos',estado:'estados',resp:'responsables',forma:'formas de cobro',moneda:'monedas',clase:'clases'};
+const CAMPOS='proveedor(?:es)?|mes(?:es)?|areas?|subareas?|tipos?|conceptos?|estados?|responsables?|formas?|monedas?|clases?';
+const GN={prov:'proveedor',mes:'mes',area:'área',sub:'subárea',concepto:'tipo',estado:'estado',resp:'responsable',forma:'forma de cobro',moneda:'moneda',clase:'clase'};
 const LEGAL=new Set('s a c sac sa srl sa cv gmbh inc de del la el y los las por'.split(' '));
 const partes=s=>nm(s).split(/[^a-z0-9]+/).filter(w=>w&&!LEGAL.has(w));
 
@@ -27,7 +29,7 @@ const dice=(r,w)=>(' '+nm(r.detalle).replace(/[^a-z0-9]+/g,' ')).includes(' '+w)
 /* ---------- fechas ---------- */
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const finMes=(y,m)=>y+'-'+pad(m)+'-'+pad(new Date(y,m,0).getDate());
-function fechas(t,hoy,filas){
+function fechas(t,hoy,filas,futuro){
   const out=[],usa=[],H=new Date(hoy+'T12:00:00'),y0=H.getFullYear(),m0=H.getMonth()+1;let m;
   const pon=(d,h,n,w,mes)=>{out.push({d,h,n,mes});usa.push(...w.split(/\s+/))},mesDe=(y,k,w)=>pon(y+'-'+pad(k)+'-01',finMes(y,k),MESN[k-1]+' '+y,w,k);
   if(m=/\b(?:ultimos?|hace menos de) (\d+) dias\b/.exec(t)){const d=new Date(H);d.setDate(d.getDate()-m[1]);pon(iso(d),hoy,'últimos '+m[1]+' días',m[0])}
@@ -46,7 +48,7 @@ function fechas(t,hoy,filas){
   const ws=t.split(/[^a-z0-9]+/),ms=[];ws.forEach((w,i)=>{let k=MESN.findIndex(x=>x===w||(w.length===3&&x.startsWith(w)&&!(w==='mar'&&ws[i+1]==='del'))||(w==='sept'&&x==='setiembre'));
     if(k<0&&w.length>=6&&!CHAT_VACIAS.has(w))k=MESN.findIndex(x=>x.length>=6&&dist(w,x,1)<=1);if(k>=0){ms.push([k+1,i]);usa.push(w)}});
   /* sin año: el más reciente de ese mes que ya empezó */
-  const an=k=>y||(k<=m0?y0:y0-1);
+  const an=k=>y||(futuro?(k>=m0?y0:y0+1):k<=m0?y0:y0-1);
   if(ms.length===2&&/^(a|al|hasta)$/.test(ws[ms[1][1]-1]||'')&&ms[1][1]-ms[0][1]===2){const b=an(ms[1][0]),a=ms[0][0]<=ms[1][0]?b:b-1;out.push({d:a+'-'+pad(ms[0][0])+'-01',h:finMes(b,ms[1][0]),n:MESN[ms[0][0]-1]+' a '+MESN[ms[1][0]-1]+' '+b})}
   else if(ms.length)for(const[k]of ms)mesDe(an(k),k,'');
   else if(y)out.push({d:y+'-01-01',h:y+'-12-31',n:String(y)});
@@ -54,19 +56,19 @@ function fechas(t,hoy,filas){
 
 /* ---------- entender ---------- */
 function entender(txt,filas,ctx,hoy){
-  const q={txt,med:null,op:null,g:null,n:0,asc:false,dims:{},fechas:[],mon:[],est:null,venc:false,texto:[],cod:null,dias:0,rev:null,nose:[],dudas:[],seg:false};
+  const q={txt,med:null,op:null,g:null,n:0,asc:false,dims:{},fechas:[],mon:[],est:null,venc:false,f0:null,fac:null,fin:null,porv:false,prom:false,texto:[],cod:null,dias:0,rev:null,nose:[],dudas:[],seg:false};
   let t=' '+nm(txt).replace(/[¿?¡!;:()]/g,' ').replace(/,/g,' ')+' ';
   /* texto entre comillas: se busca tal cual en la descripción */
   t=t.replace(/["“”']([^"“”']{2,})["“”']/g,(_,x)=>{q.texto.push(x.trim().replace(/[^a-z0-9]+/g,' '));return' '});
   for(const[a,b]of Object.entries(CHAT_SINONIMOS))t=/^[a-z]/.test(a)?t.replace(new RegExp('(^|[^a-z0-9])'+a+'(?=[^a-z0-9]|$)','g'),'$1'+b):t.split(a).join(b);
-  t=t.replace(/\s+/g,' ');
+  t=t.replace(/\s+/g,' ').replace(/\b(tipos?|formas?|estados?|clases?|areas?) (de |del |de los )?(pendientes?|cobros?|pagos?|registros?)\b/g,'$1');
   /* códigos: F0-146, F055-157050 */
   const c=/\b([a-z]{1,3}\d{0,4}-\d{1,9})\b/.exec(t);if(c&&filas.some(r=>nm([r.f0,r.factura,...r.pagos.map(p=>p.doc)].join(' ')).includes(c[1]))){q.cod=c[1];t=t.replace(c[1],' ')}
   else if(c&&/^f\d/.test(c[1])){q.cod=c[1];t=t.replace(c[1],' ')}
   /* palabras clave mal escritas ("deve", "provedor"): se corrigen solo si no son un dato de la hoja */
   const enHoja=new Set(filas.flatMap(r=>[...Object.values(DIMS).flatMap(([,f])=>partes(f(r))),...partes(r.detalle)]));
   t=t.replace(/[a-z]{4,}/g,w=>{if(CHAT_VACIAS.has(w)||enHoja.has(w)||MESN.includes(w)||CHAT_MEDIDAS.some(([,re])=>re.test(w)))return w;const k=CHAT_CLAVES.find(c=>c.length>=4&&dist(w,c,1)<=1);return k||w});
-  const F=fechas(t,hoy,filas);q.fechas=F.f;const usa=new Set(F.usa);
+  const F=fechas(t,hoy,filas,/\bvenc(e|en|er|era|eran|imientos?)\b/.test(t));q.fechas=F.f;const usa=new Set(F.usa);
   for(const[k,re]of[['PEN',/\bsol(es)?\b/],['USD',/\bdolar(es)?\b/],['EUR',/\beuros?\b/]])if(re.test(t))q.mon.push(k);
   ['sol','soles','dolar','dolares','euro','euros'].forEach(w=>usa.add(w));
   let m;
@@ -75,7 +77,14 @@ function entender(txt,filas,ctx,hoy){
   if(/\bparcial(es)?\b/.test(t))q.est='parcial';
   else if(/\b(solucionad|cancelad)[oa]s?\b/.test(t))q.est='cobrado';
   if(/\b(sin revisar|no revisad[oa]s?|sin check|falta(n)? revisar)\b/.test(t))q.rev=false;else if(/\brevisad[oa]s?\b/.test(t))q.rev=true;
-  if(/\bsin f0\b/.test(t))q.sin='f0';else if(/\bsin (nc|factura)\b/.test(t)){q.sin='factura';usa.add('nc')}
+  /* tiene o no tiene F0 y NC / Factura */
+  const no='(?:sin|no tienen?|falta(?:n)?|0|cero|ningun[oa]?)(?: el| la| su| numero(?: de)?)?';
+  if(new RegExp('\\b'+no+' f0s?\\b|\\bf0s? (?:0|cero|vaci[oa]s?)\\b').test(t))q.f0=false;else if(/\bf0s?\b/.test(t))q.f0=true;
+  if(new RegExp('\\b'+no+' (?:nc|facturas?)\\b|\\bfacturas? (?:en )?(?:0|cero|vaci[oa]s?)\\b').test(t)){q.fac=false;usa.add('nc')}else if(/\bfacturas?\b/.test(t)){q.fac=true;usa.add('nc')}
+  /* gestión: la misma regla que el filtro FINALIZAR GESTIÓN de Cobros */
+  if(/\b(gestion(es)?|finaliz\w*)\b/.test(t)){q.fin=/\bfinalizad[oa]s?\b/.test(t)&&!/\b(no|sin|falta\w*) (\w+ )?finaliz/.test(t)?'si':'por';t=t.replace(/\b(gestion(es)?|finaliz\w*|falta\w*|pendientes?|por)\b/g,' ')}
+  if(/\b(vence|vencen|vencer|vencera|venceran|vencimientos?)\b/.test(t)){q.porv=true;['vence','vencen','vencer','vencera','venceran','vencimiento','vencimientos'].forEach(w=>usa.add(w))}
+  if(/\bpromedio\b/.test(t))q.prom=true;
   if(m=/\b(?:mas de|mayor(?:es)? (?:a|de)|hace|con) (\d+) dias\b/.exec(t)){q.dias=+m[1];t=t.replace(m[0],' ')}
   /* operación */
   const cuenta=/\b(cuant[oa]s(?! (soles|dolares|euros))|cantidad|numero de)\b/.test(t)||/\bcuantos\b/.test(t)&&!q.mon.length;
@@ -83,12 +92,12 @@ function entender(txt,filas,ctx,hoy){
   const viejo=/\b(mas antigu[oa]s?|mas viej[oa]s?)\b/.test(t),nuevo=/\b(mas recientes?|ultim[oa]s?)\b/.test(t)&&!q.fechas.some(f=>/ltimo/.test(f.n))&&!/\bultimo mes\b/.test(t);
   const sup=/\b(top|ranking|mayor(es)?|mas|menor(es)?|menos|maximo|minimo|mejor|peor)\b/.test(t)&&!viejo&&!/\bmas recientes?\b/.test(t);
   if(m=/\b(?:top|los|las|ultim[oa]s|primer[oa]s) (\d{1,3})\b/.exec(t)||/\b(\d{1,3}) (?:proveedor|registro|mayor|menor|mas|ultim|pendiente|reporte|pago)/.exec(t))q.n=+m[1];
-  if(m=/\b(?:por|cada|segun) (proveedor|mes|area|tipo|concepto|moneda|estado|responsable|forma)\b/.exec(t))q.g=GRUPO[m[1]]||'prov';
+  if(m=/\b(?:por|cada|segun) (proveedor|mes|area|subarea|tipo|concepto|moneda|estado|responsable|forma|clase)\b/.exec(t))q.g=GRUPO[m[1]];
   const indiv=/\b(registros?|reportes?|pendientes?|facturas?|pagos?)\b/.test(t);
   if(/\b(vs|versus|compar\w*|contra|diferencia|frente a)\b/.test(t))q.op='comparar';
   else if(viejo||nuevo&&indiv){q.op='listar';q.ord=viejo?'viejo':'nuevo';if(!q.n)q.n=/\b(ultimo|ultima|mas antiguo|mas antigua|mas reciente)\b/.test(t)?1:5}
-  else if(sup||/\bquien(es)?\b/.test(t)||/\bque (proveedor(es)?|mes(es)?|areas?|tipos?|conceptos?|responsables?)\b/.test(t)){
-    q.asc=/\b(menor(es)?|menos|minimo)\b/.test(t);m=/\b(?:que|cual|cuales|en que|los \d+|las \d+|top \d+|de los|son los|es el) (proveedor(?:es)?|mes(?:es)?|areas?|tipos?|conceptos?|responsables?|formas?)\b/.exec(t);
+  else if(sup||/\bquien(es)?\b/.test(t)||/\bque (proveedor(es)?|mes(es)?|areas?|subareas?|tipos?|conceptos?|responsables?|formas?|estados?|monedas?)\b/.test(t)){
+    q.asc=/\b(menor(es)?|menos|minimo)\b/.test(t);m=/\b(?:que|cual|cuales|en que|los \d+|las \d+|top \d+|de los|son los|es el) (proveedor(?:es)?|mes(?:es)?|areas?|subareas?|tipos?|conceptos?|estados?|responsables?|formas?|monedas?)\b/.exec(t);
     if(m)q.g=q.g||GRUPO[m[1]];
     if(!q.g&&sup&&indiv&&!/\bquien/.test(t)&&!/\bproveedor/.test(t)&&!cuenta){q.op='listar';q.ord=q.asc?'menor':'mayor';q.n=q.n||5}
     else{q.op='ranking';q.g=q.g||'prov'}
@@ -97,6 +106,11 @@ function entender(txt,filas,ctx,hoy){
   else if(cuenta)q.op='contar';
   else if(!sumar&&/\b(lista\w*|muestra\w*|mostrar|cuales|detalles?|ver|dame|que (registros|pendientes|reportes|pagos|facturas))\b/.test(t))q.op='listar';
   else if(sumar)q.op='total';
+  /* solo nombra un campo ("estados", "proveedores de marketing", "cuántas áreas hay"): lo desglosa */
+  if((!q.op||q.op==='contar'||q.op==='listar'&&!q.ord)&&!indiv&&!CHAT_MEDIDAS.some(([,re])=>re.test(t))&&(m=new RegExp('\\b('+CAMPOS+')\\b').exec(t))&&!(m[1]==='mes'&&/\b(este|pasado|ultimo) ?mes|mes (pasado|actual)/.test(t))){q.op='ranking';q.g=GRUPO[m[1]];q.med='n'}
+  else if(q.op==='total'&&(m=/\b(proveedores|meses|areas|subareas|tipos|conceptos|estados|responsables|formas|monedas)\b/.exec(t))&&!q.dims[GRUPO[m[1]]]){q.op='ranking';q.g=GRUPO[m[1]]}
+  else if(q.op==='ranking'&&!sup&&/\bque\b/.test(t)&&!CHAT_MEDIDAS.some(([,re])=>re.test(t)))q.med='n';
+  if(!q.op&&!CHAT_MEDIDAS.some(([,re])=>re.test(t))&&(q.fac!==null||q.f0!==null||q.fin||q.porv))q.op='listar';
   /* medida */
   const pagos=/\bpagos?\b/.test(t);
   if(!q.med)for(const[k,re]of CHAT_MEDIDAS)if(re.test(t)){q.med=k;break}
@@ -124,7 +138,7 @@ function entender(txt,filas,ctx,hoy){
   /* seguimiento: "¿y en noviembre?" usa la pregunta anterior y cambia solo lo nuevo */
   if(ctx&&/^\s*(y|e|ahora|entonces|pero|solo|en|de)\b/.test(nm(txt).replace(/[¿?¡!]/g,''))&&!q.cod&&!(q.op&&q.med)){
     const h={...ctx,txt,nose:q.nose,dudas:q.dudas,seg:true,dims:{...ctx.dims,...q.dims}};
-    if(q.fechas.length)h.fechas=q.fechas;if(q.mon.length)h.mon=q.mon;if(q.est)h.est=q.est;if(q.venc)h.venc=true;if(q.texto.length)h.texto=q.texto;if(q.med){h.med=q.med;if(q.med!=='saldo'&&ctx.est==='abierto')h.est=null}if(q.op){h.op=q.op;h.g=q.g||h.g;h.n=q.n;h.asc=q.asc;h.ord=q.ord}
+    if(q.fechas.length)h.fechas=q.fechas;if(q.mon.length)h.mon=q.mon;if(q.est)h.est=q.est;if(q.venc)h.venc=true;for(const k of['f0','fac','rev'])if(q[k]!==null)h[k]=q[k];if(q.fin){h.fin=q.fin;h.est=null}if(q.porv)h.porv=true;if(q.texto.length)h.texto=q.texto;if(q.med){h.med=q.med;if(q.med!=='saldo'&&ctx.est==='abierto')h.est=null}if(q.op){h.op=q.op;h.g=q.g||h.g;h.n=q.n;h.asc=q.asc;h.ord=q.ord}
     if(h.op==='comparar'&&!q.op)h.op='total';h.cod=null;return h}
   /* dos valores de lo mismo sin pedir otra cosa: comparar */
   if((q.op==='total'||!q.op)&&(q.fechas.length>1||(q.dims.prov||[]).length>1&&/ (y|o|con) /.test(t)&&q.dims.prov.length<=4))q.op='comparar';
@@ -138,7 +152,9 @@ function pasa(r,q,hoy,sinF){
   if(q.mon.length&&!q.mon.includes(r.moneda))return false;
   if(q.est==='abierto'&&r.estado==='Cobrado'||q.est==='parcial'&&r.estado!=='Parcial'||q.est==='cobrado'&&r.estado!=='Cobrado')return false;
   if(q.venc&&!r.vencido)return false;if(q.rev!==null&&!!r.revisado!==q.rev)return false;
-  if(q.sin&&(q.sin==='f0'?r.f0:r.factura||r.pagos.some(p=>p.doc)))return false;
+  if(q.f0!==null&&!!r.f0!==q.f0)return false;if(q.fac!==null&&!!(r.factura||r.pagos.some(p=>p.doc))!==q.fac)return false;
+  if(q.fin){const con=r.f0&&(r.reqF0==='SI'||!r.reqF0),si=r.gestionFin==='SI';if(q.fin==='si'?!si:!(con&&r.estado==='Cobrado'&&!si))return false}
+  if(q.porv){if(!r.venc||!enF(r.venc,q.fechas))return false;sinF=1}
   if(q.dias&&!(edad(r,hoy)>q.dias))return false;
   if(!q.texto.every(w=>dice(r,w)))return false;
   return sinF||enF(r.fecha,q.fechas)}
@@ -151,7 +167,7 @@ function suma(hs){const o={};for(const h of hs){const m=o[h.r.moneda]||(o[h.r.mo
   for(const m in o){for(const k of['monto','cobrado','saldo'])o[m][k]=red(o[m][k]);o[m].pct=o[m].monto?o[m].cobrado/o[m].monto*100:0}return o}
 const ORD=['PEN','USD','EUR'],ordM=l=>[...l].sort((a,b)=>(ORD.indexOf(a)+99)%99-(ORD.indexOf(b)+99)%99);
 const mesT=k=>k?MESN[+k.slice(5,7)-1][0].toUpperCase()+MESN[+k.slice(5,7)-1].slice(1)+' '+k.slice(0,4):'Sin fecha';
-const clave=(h,g)=>g==='mes'?(h.f||'').slice(0,7):g==='moneda'?h.r.moneda:g==='estado'?h.r.estado:DIMS[g][1](h.r)||'Sin '+GN[g];
+const clave=(h,g)=>g==='mes'?(h.f||'').slice(0,7):g==='moneda'?({PEN:'Soles',USD:'Dólares',EUR:'Euros'})[h.r.moneda]||h.r.moneda:g==='estado'?h.r.estado:DIMS[g][1](h.r)||'Sin '+GN[g];
 
 function responder(txt,filas,ctx,hoy,hecha){
   const lim=nm(txt).replace(/[¿?¡!.]/g,'').trim();
@@ -162,23 +178,24 @@ function responder(txt,filas,ctx,hoy,hecha){
   /* registro por código */
   if(q.cod){const l=filas.filter(r=>nm([r.f0,r.factura,...r.pagos.map(p=>p.doc)].join(' ')).split(/[^a-z0-9-]+/).includes(q.cod));
     R.tit=l.length?(l.length===1?'Registro con ':l.length+' registros con ')+q.cod.toUpperCase():'No encontré '+q.cod.toUpperCase();R.lista=l;R.ficha=l.length===1;R.vacio=!l.length;if(!l.length)R.avisos.push('Revisa el número: no está como F0 ni como NC / Factura.');R.ctx=ctx;return R}
-  const hayF=Object.keys(q.dims).length||q.fechas.length||q.mon.length||q.est||q.venc||q.texto.length||q.dias||q.rev!==null||q.sin;
+  const hayF=Object.keys(q.dims).length||q.fechas.length||q.mon.length||q.est||q.venc||q.texto.length||q.dias||q.rev!==null||q.f0!==null||q.fac!==null||q.fin||q.porv;
   if(!q.op&&!q.med&&!hayF)return{tipo:'nose',palabras:q.nose,ctx};
   /* la única palabra que filtraba no existe en los datos: mejor avisar que dar un total que no es lo pedido */
   if(q.nose.length&&!Object.keys(q.dims).length&&!q.texto.length)return{tipo:'noesta',palabras:q.nose,ctx,sug:[{t:'Ver la respuesta sin ese dato',ctx:{...q,op:q.op||'total'}}]};
-  if(!q.op)q.op='total';
+  if(!q.op)q.op='total';if(q.prom&&!q.med)q.med='monto';
+  if(q.rev!==null&&!filas.some(r=>'revisado' in r)){q.rev=null;R.avisos.push('Esta copia de los datos no trae el check Revisado, así que no lo usé.')}
   if(q.op==='comparar'){const d=q.fechas.length>1?'mes':Object.keys(q.dims).find(k=>q.dims[k].length>1);if(d){q.cg=d;if(d!=='mes'){const pos=v=>Math.min(...partes(v).map(p=>{const i=nm(txt).split(/[^a-z0-9]+/).findIndex(w=>parecido(w,p));return i<0?99:i}));q.dims[d].sort((a,b)=>pos(a)-pos(b))}}else{q.op='ranking';q.g=q.g||(q.fechas.length||/\bmes/.test(nm(txt))?'mes':'prov')}}
   const todo=!q.med&&(q.op==='total'||q.op==='comparar');
-  if(!q.med)q.med=q.op==='contar'?'n':q.op==='listar'?(q.est==='cobrado'?'monto':'saldo'):q.op==='ranking'?(q.est==='abierto'?'saldo':'monto'):q.op==='comparar'?'monto':'saldo';
+  if(!q.med)q.med=q.op==='contar'?'n':q.op==='listar'?(q.est==='cobrado'||q.fin?'monto':'saldo'):q.op==='ranking'?(q.est==='abierto'?'saldo':'monto'):q.op==='comparar'?'monto':'saldo';
   if(q.op==='listar'&&(q.ord==='viejo')&&!q.est)q.est='abierto';
   const hs=hechos(q,filas,hoy),S=suma(hs),ms=ordM(Object.keys(S));
   /* lo que entendió */
   R.chips=[q.op==='contar'?(q.pagos?'Cantidad de pagos':'Cantidad de registros'):todo&&q.op==='total'?'Resumen':MEDN[q.med]];
   for(const d in q.dims)R.chips.push(DIMS[d][0]+': '+q.dims[d].join(', '));
-  if(q.fechas.length)R.chips.push((hs.length&&hs[0].p||q.med==='cobrado'?'Fecha de pago: ':'Fecha de registro: ')+q.fechas.map(f=>f.n).join(', '));
+  if(q.fechas.length)R.chips.push(q.porv?'Vence: '+q.fechas.map(f=>f.n).join(', '):(hs.length&&hs[0].p||q.med==='cobrado'?'Fecha de pago: ':'Fecha de registro: ')+q.fechas.map(f=>f.n).join(', '));
   if(q.mon.length)R.chips.push('Moneda: '+q.mon.map(m=>({PEN:'soles',USD:'dólares',EUR:'euros'})[m]).join(', '));
   if(q.est)R.chips.push('Estado: '+({abierto:'pendientes y parciales',parcial:'parciales',cobrado:'cobrados'})[q.est]);
-  if(q.venc)R.chips.push('Vencidos');if(q.dias)R.chips.push('Más de '+q.dias+' días');if(q.rev!==null)R.chips.push(q.rev?'Revisados':'Sin revisar');if(q.sin)R.chips.push(q.sin==='f0'?'Sin F0':'Sin NC / Factura');
+  if(q.venc)R.chips.push('Vencidos');if(q.dias)R.chips.push('Más de '+q.dias+' días');if(q.rev!==null)R.chips.push(q.rev?'Revisados':'Sin revisar');if(q.f0!==null)R.chips.push(q.f0?'Con F0':'Sin F0');if(q.fac!==null)R.chips.push(q.fac?'Con NC / Factura':'Sin NC / Factura');if(q.fin)R.chips.push(q.fin==='si'?'Gestión finalizada':'Por finalizar gestión');if(q.porv&&!q.fechas.length)R.chips.push('Con fecha de vencimiento');
   if(q.texto.length)R.chips.push('Descripción contiene: '+q.texto.join(' + '));
   for(const[a,b]of q.dudas)R.avisos.push(`Tomé "${a}" como ${b.replace(/\.$/,'')}.`);
   if(q.nose.length)R.avisos.push(`No encontré ${q.nose.map(w=>'"'+w+'"').join(' ni ')} en los datos, así que no lo usé.`);
@@ -186,14 +203,15 @@ function responder(txt,filas,ctx,hoy,hecha){
   if(q.fechas.length===1&&q.fechas[0].mes){const w=MESN[q.fechas[0].mes-1],k=filas.filter(r=>pasa(r,{...q,texto:[...q.texto,w]},hoy,1)).length;
     if(k)R.sug.push({t:`Ver los que dicen "${w}" en la descripción (${k})`,q:null,ctx:{...q,fechas:[],texto:[...q.texto,w],op:'listar',ord:null,n:0,g:null,med:q.med==='n'?'saldo':q.med,est:null,pagos:false}})}
   const ids=[...new Set(hs.map(h=>h.r))];R.total=ids.length;
-  if(!hs.length){R.vacio=true;R.tit='No hay registros con esos datos';const f=filas.map(r=>r.fecha).filter(Boolean).sort();if(q.fechas.length&&f.length)R.avisos.push('Los registros van del '+f[0].split('-').reverse().join('/')+' al '+f[f.length-1].split('-').reverse().join('/')+'.');return R}
+  const que=q.fin==='por'?' por finalizar gestión':q.fin==='si'?' con gestión finalizada':q.fac!==null?(q.fac?' con':' sin')+' NC / Factura':q.f0!==null?(q.f0?' con':' sin')+' F0':'';
+  if(!hs.length){R.vacio=true;R.tit=q.venc?'No hay registros vencidos':'No hay registros'+(que||' con esos datos');const f=filas.map(r=>r.fecha).filter(Boolean).sort();if(q.fechas.length&&f.length)R.avisos.push('Los registros van del '+f[0].split('-').reverse().join('/')+' al '+f[f.length-1].split('-').reverse().join('/')+'.');return R}
   const cif=(o,k)=>ordM(Object.keys(o)).map(m=>({m,v:o[m][k],k})).filter(x=>k==='pct'||x.v);
-  if(q.op==='contar'){R.tit=q.pagos?`${hs.length} ${hs.length===1?'pago':'pagos'}`:`${ids.length} ${ids.length===1?'registro':'registros'}`;R.sub=[ms.map(m=>({m,k:q.pagos?'cobrado':'saldo',v:S[m][q.pagos?'cobrado':'saldo']})).filter(x=>x.v),q.pagos?'cobrados':'por cobrar'];R.ver=ids}
+  if(q.op==='contar'){R.tit=q.pagos?`${hs.length} ${hs.length===1?'pago':'pagos'}`:`${ids.length} ${ids.length===1?'registro':'registros'}${que}`;R.sub=[ms.map(m=>({m,k:'',v:S[m][q.pagos?'cobrado':q.fin?'monto':'saldo']})).filter(x=>x.v),q.pagos?'cobrados':q.fin?'de monto':'por cobrar'];R.ver=ids}
   else if(q.op==='listar'){let l=q.pagos?hs.slice():ids.slice();const v=x=>x.r?x.cob:q.med==='monto'?x.monto:q.med==='cobrado'?x.cobrado:x.saldo,f=x=>x.r?x.f:x.fecha;
     if(q.ord==='viejo')l.sort((a,b)=>f(a).localeCompare(f(b)));else if(q.ord==='mayor'||q.ord==='menor'){l=l.filter(v);l.sort((a,b)=>((x,y)=>x-y)(ORD.indexOf((a.r||a).moneda),ORD.indexOf((b.r||b).moneda))||(q.ord==='mayor'?v(b)-v(a):v(a)-v(b)));const c={};if(q.n)l=l.filter(x=>{const m=(x.r||x).moneda;return(c[m]=(c[m]||0)+1)<=q.n})}
     else l.sort((a,b)=>f(b).localeCompare(f(a)));
     const tot=l.length;if(q.n&&q.ord!=='mayor'&&q.ord!=='menor')l=l.slice(0,q.n);
-    R.tit=q.ord==='viejo'?(l.length===1?'El pendiente más antiguo':`Los ${l.length} pendientes más antiguos`):q.ord==='nuevo'?(l.length===1?'El más reciente':`Los ${l.length} más recientes`):q.ord?`Los ${q.n} de ${q.ord} ${MEDN[q.med].toLowerCase()}`+(ms.length>1?', en cada moneda':''):`${tot} ${q.pagos?(tot===1?'pago':'pagos'):(tot===1?'registro':'registros')}`;
+    R.tit=q.ord==='viejo'?(l.length===1?'El pendiente más antiguo':`Los ${l.length} pendientes más antiguos`):q.ord==='nuevo'?(l.length===1?'El más reciente':`Los ${l.length} más recientes`):q.ord?`Los ${q.n} de ${q.ord} ${MEDN[q.med].toLowerCase()}`+(ms.length>1?', en cada moneda':''):`${tot} ${q.pagos?(tot===1?'pago':'pagos'):(tot===1?'registro':'registros')+que}`;
     if(!q.ord)R.sub=[cif(S,q.med),MEDN[q.med].toLowerCase()];if(q.pagos)R.pagos=l;else R.lista=l}
   else if(q.op==='ranking'||q.op==='comparar'){
     const g=q.op==='comparar'?q.cg:q.g,gs=new Map();
@@ -208,7 +226,7 @@ function responder(txt,filas,ctx,hoy,hecha){
         else{R.porMon=R.cols.length>1;l.sort((a,b)=>q.asc?val(a,mm)-val(b,mm):val(b,mm)-val(a,mm))}}}
     const cn=q.op==='ranking'&&/\b(top|mayor(es)?|mas|menor(es)?|menos|mejor|peor|maximo|minimo)\b/.test(nm(txt)),n=q.n||(cn?5:0);
     const nom=x=>g==='mes'&&q.op!=='comparar'?mesT(x.k):x.k;
-    R.tit=(med==='n'?'Registros':MEDN[med])+' por '+GN[g];
+    R.tit=(med==='n'?'Registros':MEDN[med])+' por '+GN[g];if(med==='n'&&l.length>1)R.nota=l.length+' '+PL[g];
     /* con varias monedas, un ranking por moneda: no se mezclan */
     if(R.porMon){R.tablas=R.cols.map(([m])=>({m,filas:l.filter(x=>x.o[m]&&(med==='pct'||x.o[m][med])).sort((a,b)=>(q.asc?1:-1)*(a.o[m][med]-b.o[m][med])).slice(0,n||undefined).map(x=>({k:nom(x),v:x.o[m][med]}))}))}
     else if(med==='n')R.tablas=[{m:'',filas:l.slice(0,n||undefined).map(x=>({k:nom(x),v:x.n}))}];
@@ -221,10 +239,11 @@ function responder(txt,filas,ctx,hoy,hecha){
     if(todo){R.tit='Resumen';R.tres=ms.map(m=>({m,...S[m]}));R.cifras=[]}
     else{R.tit=MEDN[q.med];if(!R.cifras.length)R.cifras=ms.map(m=>({m,v:0,k:q.med}));
       if(q.med==='saldo'||q.med==='pct')R.cifras.forEach(c=>c.de=S[c.m].monto)}
+    if(q.prom&&q.med!=='pct'&&!todo){R.tit+=': promedio por registro';R.cifras.forEach(c=>{c.v=red(c.v/new Set(hs.filter(h=>h.r.moneda===c.m).map(h=>h.r)).size);delete c.de})}
     R.nreg=ids.length;R.ver=ids}
   if(R.ver&&R.ver.length>1&&q.op==='total'&&!(q.dims.prov&&q.dims.prov.length===1))R.sug.push({t:'Ver por proveedor',ctx:{...q,op:'ranking',g:'prov',med:q.med}});
   if(q.op==='total'&&!q.fechas.length)R.sug.push({t:'Ver por mes',ctx:{...q,op:'ranking',g:'mes'}});
-  if(q.op==='ranking'&&q.med!=='n')for(const k of['monto','cobrado','saldo'])if(k!==q.med)R.sug.push({t:MEDN[k],ctx:{...q,med:k,est:k==='saldo'?q.est:null}});
+  if(q.op==='ranking')for(const k of['monto','cobrado','saldo'])if(k!==q.med)R.sug.push({t:MEDN[k],ctx:{...q,med:k,est:k==='saldo'?q.est:null}});
   return R}
 /* responde desde un entendimiento ya armado (botones de sugerencia) */
 const seguir=(c,filas,hoy)=>responder(c.op==='listar'?'lista':'por '+(c.g||''),filas,null,hoy,{...c,nose:[],dudas:[]});

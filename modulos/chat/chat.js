@@ -3,11 +3,12 @@
 (function(){
 const log=$('#ch-log'),pan=$('#ch-pan'),btn=$('#ch-btn'),q=$('#ch-q');let ctx=null,acc=[];
 const EJ=['Cuánto nos falta cobrar','Qué proveedor debe más','Cuánto cobramos este mes','Los 5 pendientes más antiguos','Cobrado octubre vs noviembre','Cuántos pendientes hay por área'];
+const CAMP=['Estados','Proveedores','Facturas','Sin factura','Por finalizar gestión','Áreas','Tipos','Responsables'];
 const f2=s=>s?fdate(s):'Sin fecha',val=(c)=>c.k==='pct'?c.v.toFixed(1).replace(/\.0$/,'')+'%':fmt(c.v,c.m),moneda=m=>MONN[m]||({EUR:'Euros'})[m]||m;
 const botones=l=>l.length?`<div class="su">${l.map(x=>`<button type="button" data-ch="${acc.push(x)-1}">${esc(x.t)}</button>`).join('')}</div>`:'';
 const ejemplos=()=>botones(EJ.map(t=>({t,q:t})));
 const ayuda=()=>`<p>Escribe con tus palabras: proveedor, área, tipo, responsable, mes, moneda o parte de la descripción. También el F0 o la NC / Factura.</p>${ejemplos()}`;
-function ficha(r,abierta){const d=[['Tipo',r.concepto],['Área',[r.area,r.subarea].filter(Boolean).join(' / ')],['Registro',f2(r.fecha)],['Monto',fmt(r.monto,r.moneda)],['Cobrado',fmt(r.cobrado,r.moneda)],['Saldo',fmt(r.saldo,r.moneda)],['Estado',r.estado],['Forma de cobro',r.forma],['Responsable',r.resp],['F0',r.f0],['NC / Factura',r.factura],['Descripción',r.detalle]].filter(x=>x[1]);
+function ficha(r,abierta){const d=[['Tipo',r.concepto],['Área',[r.area,r.subarea].filter(Boolean).join(' / ')],['Registro',f2(r.fecha)],['Monto',fmt(r.monto,r.moneda)],['Cobrado',fmt(r.cobrado,r.moneda)],['Saldo',fmt(r.saldo,r.moneda)],['Estado',r.estado],['Forma de cobro',r.forma],['Responsable',r.resp],['F0',r.f0],['NC / Factura',r.factura],['Gestión',r.gestionFin==='SI'?'Finalizada':''],['Vence',r.venc?f2(r.venc):''],['Descripción',r.detalle]].filter(x=>x[1]);
   return`<details${abierta?' open':''}><summary><b>${esc(r.prov)}</b><span class="n">${esc(fmt(r.saldo>0?r.saldo:r.monto,r.moneda))}</span><small>${esc(f2(r.fecha))} · ${r.saldo>0?'saldo':'monto'} · ${esc(r.estado)}${r.detalle?' · '+esc(r.detalle):''}</small></summary><dl>${d.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${typeof openDlg==='function'&&r.enCobro&&ok('cobros')?`<button type="button" class="ab" data-ab="${esc(r.id)}">Abrir en Cobros</button>`:''}</details>`}
 const pago=h=>`<details><summary><b>${esc(h.r.prov)}</b><span class="n">${esc(fmt(h.cob,h.r.moneda))}</span><small>${esc(f2(h.f))}${h.p.doc?' · '+esc(h.p.doc):''}${h.r.detalle?' · '+esc(h.r.detalle):''}</small></summary>${ficha(h.r,1).replace(/^<details open><summary>.*?<\/summary>/,'').replace(/<\/details>$/,'')}</details>`;
 /* listas largas: de 10 en 10 */
@@ -17,12 +18,13 @@ function tabla(t,R){const mx=Math.max(...t.filas.map(x=>x.v),0),pc=R.med==='pct'
 function pinta(R){
   if(R.tipo==='ayuda')return ayuda();
   if(R.tipo==='gracias')return'<p>De nada.</p>';
-  if(R.tipo==='nose')return`<p>No entendí la pregunta${R.palabras.length?`: no encontré ${R.palabras.map(w=>'"'+esc(w)+'"').join(' ni ')} en los registros`:''}. Prueba con una de estas:</p>${ejemplos()}`;
-  if(R.tipo==='noesta')return`<p>No encontré ${R.palabras.map(w=>'"'+esc(w)+'"').join(' ni ')} en los registros que puedes ver.</p>${botones(R.sug)}`;
+  if(R.tipo==='nose')return`<p>No entendí la pregunta${R.palabras.length?`: no encontré ${R.palabras.map(w=>'"'+esc(w)+'"').join(' ni ')} en los registros`:''}. Puedes preguntar por:</p>${botones([...CAMP,...EJ.slice(0,3)].map(t=>({t,q:t})))}`;
+  if(R.tipo==='noesta')return`<p>No encontré ${R.palabras.map(w=>'"'+esc(w)+'"').join(' ni ')} en los registros que puedes ver. Puedes preguntar por:</p>${botones([...R.sug,...CAMP.map(t=>({t,q:t}))])}`;
   let h=R.avisos.map(a=>`<div class="av">${esc(a)}</div>`).join('');
   h+=`<div class="tit">${esc(R.tit)}</div>`;
+  if(R.nota)h+=`<p>${esc(R.nota)}</p>`;
   if(R.cifras&&R.cifras.length)h+=`<div class="cif">${R.cifras.map(c=>`<b>${esc(val(c))}${c.de!=null?`<small>de ${esc(fmt(c.de,c.m))}</small>`:''}</b>`).join('')}</div>`;
-  if(R.sub&&R.sub[0].length)h+=`<p>${R.sub[0].map(c=>esc(val(c))).join(' + ')} ${esc(R.sub[1])}</p>`;
+  if(R.sub&&R.sub[0].length)h+=`<p>${R.sub[0].map(c=>esc(val(c))).join(' y ')} ${esc(R.sub[1])}</p>`;
   if(R.tres)h+=R.tres.map(m=>`<table><caption>${esc(moneda(m.m))}</caption><tbody>${[['Monto',m.monto],['Cobrado',m.cobrado],['Saldo por cobrar',m.saldo]].map(([a,b])=>`<tr><td>${a}</td><td class="n">${esc(fmt(b,m.m))}</td></tr>`).join('')}</tbody></table>`).join('');
   if(R.gana)h+=`<p>${R.gana.map(g=>`<b>${esc(g.k)}</b>${g.m||R.med==='n'?`, ${R.med==='n'?g.v+' registros':esc(val({v:g.v,m:g.m,k:R.med==='pct'?'pct':''}))}`:''}`).join('<br>')}</p>`;
   if(R.dif)h+=R.dif.map(d=>`<p>${d.d===0?'Son iguales':`${esc(d.b.k)} tiene ${esc(R.med==='n'?String(Math.abs(d.d)):fmt(Math.abs(d.d),d.m))} ${d.d>0?'más':'menos'} que ${esc(d.a.k)} (${d.d>0?'+':'-'}${Math.abs(d.d/d.a.v*100).toFixed(1)}%)`}.</p>`).join('');

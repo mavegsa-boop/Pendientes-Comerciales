@@ -11,6 +11,7 @@
         <div class="form" style="grid-template-columns:minmax(0,1fr);margin-top:12px">
           <label>Nombre *<input id="u-nom" required></label>
           <label>Correo *<input id="u-mail" type="email" required></label>
+          <label id="u-extra-l" hidden>Correos adicionales para alertas (separados por coma)<input id="u-extra" type="text" maxlength="300"><span class="note">Solo reciben los avisos. No sirven para ingresar.</span></label>
           <label id="u-pass-l">Contraseña inicial * (mín. 8)<input id="u-pass" type="text" minlength="8"></label>
           <fieldset style="border:1px solid var(--line);border-radius:8px;padding:10px 12px"><legend class="note">Módulos a los que accede</legend><div id="u-mods"></div></fieldset>
           <fieldset style="border:1px solid var(--line);border-radius:8px;padding:10px 12px"><legend class="note">Áreas (recibe los avisos de los pendientes de estas áreas)</legend><div id="u-areas"></div></fieldset>

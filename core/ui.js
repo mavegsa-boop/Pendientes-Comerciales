@@ -1,5 +1,7 @@
 /* Interfaz común: aviso (toast), 3 puntos en botones, imágenes de marca, pop up "Guardando cambios" */
-const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3200)};
+/* popover: así el aviso queda por encima de los pop ups abiertos */
+const toast=t=>{const e=$('#toast'),pop=!!e.showPopover;e.textContent=t;if(pop){e.popover='manual';if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}e.classList.add('show');clearTimeout(toast.t);
+  toast.t=setTimeout(()=>{e.classList.remove('show');if(pop)toast.t=setTimeout(()=>e.hidePopover(),220)},3200)};
 const DOTS='<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>';
 const setStatus=t=>{$('#status').innerHTML=t?esc(t)+DOTS:''};
 function busy(b,on){if(!b)return;if(on){if(b.classList.contains('loading'))return;b.classList.add('loading');b.setAttribute('aria-busy','true');b.insertAdjacentHTML('beforeend',DOTS)}else{b.classList.remove('loading');b.removeAttribute('aria-busy');b.querySelectorAll(':scope>.dots').forEach(d=>d.remove())}}

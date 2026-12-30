@@ -17,11 +17,12 @@ function route(){
   $('#slicers').hidden=v==='registrar'||v==='usuarios'||v==='reporte';
   $('#s-mon').closest('label').hidden=v==='promociones'||v==='acuerdos';
   $('#s-req-l').hidden=v!=='promociones'||!can('com');
-  $('#s-est-l').hidden=$('#s-q-l').hidden=v!=='cobros'&&v!=='reportes';
+  $('#s-est-l').hidden=v!=='cobros'&&v!=='reportes';
+  $('#s-q-l').hidden=v!=='reportes';
   /* segmentadores siempre debajo del título del módulo */
   const sec=$('#v-'+v),hd=sec&&sec.querySelector(':scope>.head');if(hd)hd.after($('#slicers'));
   if(v==='registrar'&&!editing&&!fromPromo)resetForm();
-  if((v==='registrar'||v==='usuarios'&&!selKey)&&document.getElementById('drawer'))drawer(false);
+  if(v==='registrar'&&document.getElementById('drawer'))drawer(false);
 }
 addEventListener('hashchange',()=>{if(ST)route()});
 /* clic en el menú: navega sin recargar la página */

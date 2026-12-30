@@ -6,10 +6,10 @@ const MODULOS=[
   {id:'login',css:true},
   {id:'resumen'},
   {id:'registro'},
-  {id:'cobros',css:true,extra:['graficas']},
+  {id:'cobros',css:true},
   {id:'promociones',css:true},
   {id:'acuerdos'},
-  {id:'reportes',css:true},
+  {id:'reportes',css:true,extra:['graficas']},
   {id:'reporte-bi'},
   {id:'usuarios',css:true},
   {id:'novedades'}

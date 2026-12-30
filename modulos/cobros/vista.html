@@ -2,9 +2,17 @@
 <section id="v-cobros" hidden>
     <div class="head">
       <div><h1>Cobros</h1><p>Reportes enviados a cobro desde el Resumen, del compromiso más antiguo al más reciente. Registra pagos totales o parciales.</p></div>
+      <div class="vistas" role="group" aria-label="Ver como"><button type="button" class="ghost" id="cv-lista" aria-pressed="true" title="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Lista</button><button type="button" class="ghost" id="cv-graf" aria-pressed="false" title="Gráfica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21h18M6 17v-5M11 17V5M16 17V9M21 17v-3"/></svg>Gráfica</button></div>
     </div>
     <div class="cards" id="c-kpis"></div>
-    <div class="card"><div class="scroll"><table class="stack" id="t-co"><thead><tr><th>#</th><th>Proveedor</th><th>Fecha</th><th>Tipo de Pendiente</th><th>Descripción</th><th>F0</th><th>NC / Factura</th><th>MN</th><th class="num">Monto</th><th class="num">Cobrado</th><th class="num">Saldo</th><th>Avance</th><th>Estado</th><th></th></tr></thead><tbody></tbody></table></div></div>
+    <div class="card" id="c-graf" hidden>
+      <div class="gf-bar">
+        <div class="gf-tipos" role="group" aria-label="Tipo de gráfica"><button type="button" class="ghost" data-gt="bar" title="Barras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21h18M7 17v-6M12 17V5M17 17v-9"/></svg></button><button type="button" class="ghost" data-gt="line" title="Líneas por mes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 15l5-5 4 3 7-8"/></svg></button><button type="button" class="ghost" data-gt="pie" title="Circular"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7 5.5"/></svg></button></div>
+        <label>Medida<select id="gf-med"></select></label><label>Agrupar por<select id="gf-dim"></select></label><label id="gf-sep-l">Separar por<select id="gf-sep"></select></label>
+      </div>
+      <div id="gf-out"></div><p class="note" id="gf-nota"></p>
+    </div>
+    <div class="card" id="c-lista"><div class="scroll"><table class="stack" id="t-co"><thead><tr><th>#</th><th>Proveedor</th><th>Fecha</th><th>Tipo de Pendiente</th><th>Descripción</th><th>F0</th><th>NC / Factura</th><th>MN</th><th class="num">Monto</th><th class="num">Cobrado</th><th class="num">Saldo</th><th>Avance</th><th>Estado</th><th></th></tr></thead><tbody></tbody></table></div></div>
   </section>
 <dialog id="dlg"><div class="dlg">
   <h2 id="d-title"></h2><div class="note" id="d-sub"></div>

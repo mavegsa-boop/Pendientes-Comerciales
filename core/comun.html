@@ -10,4 +10,7 @@
     <div class="actions"><button type="submit">Agregar</button><button type="button" class="ghost" id="cat-cancel">Cancelar</button></div>
   </form>
 </div></dialog>
-<div class="drawer" id="drawer" role="complementary" aria-label="Historial de cambios"><div class="dr-head"><div><div class="note">Historial de cambios · <span class="kbd">F6</span></div><h2 id="dr-title"></h2><div class="dr-sub" id="dr-sub"></div></div><button type="button" class="ghost sm" id="dr-close" aria-label="Cerrar historial">✕</button></div><ul id="dr-list"></ul></div>
+<div class="drawer" id="drawer" role="complementary" aria-label="Historial de cambios"><div class="dr-head"><div><div class="note">Historial de cambios · <span class="kbd">F6</span></div><h2 id="dr-title"></h2><div class="dr-sub" id="dr-sub"></div></div><button type="button" class="ghost sm" id="dr-close" aria-label="Cerrar historial">✕</button></div>
+  <div class="dr-tabs" role="group" aria-label="Qué historial ver"><button type="button" class="ghost sm" id="dr-t-reg">Este registro</button><button type="button" class="ghost sm" id="dr-t-all">Todos los cambios</button></div>
+  <div class="dr-fil" id="dr-fil" hidden><input type="search" id="dr-q" placeholder="Buscar en los cambios" aria-label="Buscar en los cambios" autocomplete="off"><select id="dr-u" aria-label="Usuario"></select><select id="dr-m" aria-label="Tipo de registro"><option value="">Todo</option><option value="reporte">Pendientes y cobros</option><option value="promo">Promociones</option><option value="acuerdo">Acuerdos</option><option value="usuario">Usuarios</option></select></div>
+  <ul id="dr-list"></ul></div>

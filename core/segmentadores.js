@@ -1,5 +1,7 @@
 /* Segmentadores globales: Proveedor, Año, Mes, Moneda */
 const slice=r=>(!S.prov||r.prov===S.prov)&&(!S.anio||(r.fecha||'').slice(0,4)===S.anio)&&(!S.mes||(r.fecha||'').slice(5,7)===S.mes)&&(!S.mon||r.moneda===S.mon);
+/* registros elegidos desde el chat (Resumen, Cobros y Reportes) */
+const delChat=r=>!S.ids||S.ids.has(r.id);
 /* buscador por descripción: sin tildes ni mayúsculas; varias palabras = deben estar todas */
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const busca=r=>{const d=norm(r.detalle);return norm(S.q).split(/\s+/).every(w=>d.includes(w))};
@@ -15,8 +17,10 @@ function fillSlicers(){
   const anios=[...new Set([...rows.map(r=>(r.fecha||'').slice(0,4)),...acs.map(x=>(x.mes||'').slice(0,4)),...promos.flatMap(p=>[(p.desde||'').slice(0,4),(p.hasta||'').slice(0,4)]),'2026','2027'].filter(y=>/^\d{4}$/.test(y)))].sort().map(y=>[y,y]);
   const mons=[...new Set([...monList(),...rows.map(r=>r.moneda).filter(Boolean)])];
   sel('#s-prov','prov',provs.map(p=>[p,p]));sel('#s-anio','anio',anios);sel('#s-mes','mes',meses);sel('#s-mon','mon',mons.map(m=>[m,MONN[m]||m]));
-  $('#s-clear').hidden=!(S.prov||S.anio||S.mes||S.mon||S.req||(S.q&&!$('#s-q-l').hidden)||($('#c-est')&&$('#c-est').value));
+  $('#s-chat').hidden=!S.ids;$('#s-chat span').textContent=S.idsT;
+  $('#s-clear').hidden=!(S.ids||S.prov||S.anio||S.mes||S.mon||S.req||(S.q&&!$('#s-q-l').hidden)||($('#c-est')&&$('#c-est').value));
 }
 $('#slicers').addEventListener('change',e=>{const k={'s-prov':'prov','s-anio':'anio','s-mes':'mes','s-mon':'mon','s-req':'req'}[e.target.id];if(k){S[k]=e.target.value;renderAll()}});
 let qT;$('#s-q').addEventListener('input',e=>{S.q=e.target.value;clearTimeout(qT);qT=setTimeout(renderAll,120)});
-$('#s-clear').onclick=()=>{S.prov=S.anio=S.mes=S.mon=S.req=S.q='';$('#s-q').value='';$('#s-req').value='';$('#c-est').value='';renderAll()};
+$('#s-chat').onclick=()=>{S.ids=null;S.idsT='';renderAll()};
+$('#s-clear').onclick=()=>{S.ids=null;S.idsT='';S.prov=S.anio=S.mes=S.mon=S.req=S.q='';$('#s-q').value='';$('#s-req').value='';$('#c-est').value='';renderAll()};

@@ -26,7 +26,7 @@ const VAL={
 let P={vals:['sal'],filas:['prov'],cols:['area'],af:[''],ac:[''],ord:null,ex:{},w:{}};
 const EJE={f:['filas','af'],c:['cols','ac']},SEP='\u0001';
 const txt=(d,k)=>DIM[d].t?DIM[d].t(k):k,nivel=id=>id.split(SEP).length-1;
-const todos=()=>rows.filter(r=>r.enCobro&&slice(r)&&busca(r)&&pasaEstado(r,$('#c-est').value)).flatMap(r=>r.pagos.length?r.pagos.map(p=>({r,p})):[{r,p:null}]);
+const todos=()=>rows.filter(r=>r.enCobro&&slice(r)&&delChat(r)&&pasaEstado(r,$('#c-est').value)).flatMap(r=>r.pagos.length?r.pagos.map(p=>({r,p})):[{r,p:null}]);
 /* P.ex = valores quitados por campo: {est:['3Cobrado']}. No entran en totales ni en el Excel */
 const quitado=x=>Object.keys(P.ex).some(d=>P.ex[d].includes(DIM[d].k(x.r,x.p)));
 const hechos=()=>todos().filter(x=>!quitado(x));
@@ -89,7 +89,9 @@ $('#pv').addEventListener('keydown',e=>{const h=e.target.closest('.rpz');if(!h||
 new ResizeObserver(()=>{const t=$('#pv table');if(t&&t.offsetWidth&&!t.classList.contains('fx'))anchos()}).observe($('#v-reportes'));
 document.fonts&&document.fonts.ready.then(()=>{if(ST&&!$('#v-reportes').hidden)tabla()});
 const guarda=()=>{try{localStorage.setItem('rb-pivot',JSON.stringify(P))}catch(x){}};
-function rep(){tabla();guarda()}
+/* la vista Gráfica usa los mismos registros y filtros que la tabla */
+const REP=window.REP={hechos,tabla,alCambiar:null};
+function rep(){tabla();guarda();if(REP.alCambiar)REP.alCambiar()}
 
 /* ---- quitar valores: equis en cada grupo, lista con casillas y etiquetas para devolverlos ---- */
 const valores=d=>[...new Set([...agrupa(todos(),d).keys(),...(P.ex[d]||[])])].sort(cmp);
@@ -150,7 +152,7 @@ $('#rp-det-x').onclick=()=>$('#rp-det').close();
 /* ---- exportar XLSX: hoja Reporte (lo que se ve) + hoja Detalle ---- */
 const LIB='vendor/exceljs-4.4.0.min.js'; /* se descarga solo al exportar */
 const lib=()=>window.ExcelJS?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src=LIB;s.onload=ok;s.onerror=()=>ko(new Error('lib'));document.head.append(s)});
-const filtrosTxt=()=>[S.prov&&'Proveedor: '+S.prov,S.anio&&'Año: '+S.anio,S.mes&&'Mes: '+MESL[S.mes-1],S.mon&&'Moneda: '+(MONN[S.mon]||S.mon),$('#c-est').value&&'Estado: '+$('#c-est').selectedOptions[0].textContent,S.q&&'Descripción contiene: '+S.q,...Object.keys(P.ex).map(resumen)].filter(Boolean).join(' | ')||'Sin filtros';
+const filtrosTxt=()=>[S.prov&&'Proveedor: '+S.prov,S.anio&&'Año: '+S.anio,S.mes&&'Mes: '+MESL[S.mes-1],S.mon&&'Moneda: '+(MONN[S.mon]||S.mon),$('#c-est').value&&'Estado: '+$('#c-est').selectedOptions[0].textContent,...Object.keys(P.ex).map(resumen)].filter(Boolean).join(' | ')||'Sin filtros';
 async function libro(){
   await lib();const T=calcula(),wb=new ExcelJS.Workbook(),n=T.hojas.length+1,cab=T.cab,h0=4,hn=h0+cab.length;
   const ws=wb.addWorksheet('Reporte',{views:[{state:'frozen',xSplit:1,ySplit:hn,showGridLines:false}]});ws.properties.outlineProperties={summaryBelow:false,summaryRight:false};

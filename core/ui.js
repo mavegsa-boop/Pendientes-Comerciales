@@ -8,7 +8,7 @@ function busy(b,on){if(!b)return;if(on){if(b.classList.contains('loading'))retur
 /* botón que disparó la acción: por clic o por envío de formulario */
 let lastBtn=null,lastT=0;const inflight=new Set();
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b){lastBtn=b;lastT=Date.now()}},true);
-document.addEventListener('submit',e=>{const b=e.submitter||e.target.querySelector('button[type=submit],button:not([type])');if(!b||e.target.id==='f-login')return;lastBtn=b;lastT=Date.now();busy(b,true);setTimeout(()=>{if(!inflight.has(b))busy(b,false)},400)},true);
+document.addEventListener('submit',e=>{const b=e.submitter||e.target.querySelector('button[type=submit],button:not([type])');if(!b||e.target.id==='f-login'||e.target.id==='ch-f')return;lastBtn=b;lastT=Date.now();busy(b,true);setTimeout(()=>{if(!inflight.has(b))busy(b,false)},400)},true);
 
 /* ---------- imágenes de marca (Drive público) ---------- */
 function pickImg(name,id){const urls=['https://lh3.googleusercontent.com/d/'+id,'https://drive.google.com/uc?export=view&id='+id];let i=0;const t=new Image();

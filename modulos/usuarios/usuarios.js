@@ -6,7 +6,7 @@ function renderUsers(){
   $('#u-extra-l').hidden=!us.some(u=>u.correosAlerta!==undefined);
   $('#f-us').hidden=!canP('usuarios.guardar');$('#f-cfg').hidden=!canP('usuarios.config');
   const c=ST.config;const furl=id=>id?'https://drive.google.com/drive/folders/'+id:'';
-  $('#cfg-root').value=furl(c.DRIVE_REPORTES);$('#cfg-ac').value=furl(c.DRIVE_ACUERDOS);$('#cfg-mails').value=c.CORREOS_TESORERIA||'';$('#cfg-rev-mails').value=c.CORREOS_REVISION||'';$('#cfg-rev-h').value=c.REVISION_HORAS||'24';$('#cfg-bi').value=c.BI_URL||'';
+  $('#cfg-root').value=furl(c.DRIVE_REPORTES);$('#cfg-ac').value=furl(c.DRIVE_ACUERDOS);$('#cfg-mails').value=c.CORREOS_TESORERIA||'';$('#cfg-mails-l').hidden=!!ST.alertasPromo; /* con alertas por área ya no se usa */ $('#cfg-rev-mails').value=c.CORREOS_REVISION||'';$('#cfg-rev-h').value=c.REVISION_HORAS||'24';$('#cfg-bi').value=c.BI_URL||'';
 }
 function resetUser(){editingUser=null;$('#f-us').reset();document.querySelectorAll('.u-mod').forEach(x=>x.checked=x.value==='resumen');document.querySelectorAll('.u-perm').forEach(x=>x.checked=true);document.querySelectorAll('.u-area').forEach(x=>x.checked=false);$('#us-title').textContent='Nuevo usuario';$('#u-save').textContent='Agregar usuario';$('#u-pass-l').hidden=false}
 $('#u-cancel').onclick=resetUser;

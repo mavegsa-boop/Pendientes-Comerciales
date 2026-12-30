@@ -257,4 +257,6 @@ function orden(txt){let t=nm(txt).replace(/[¿?¡!.,]/g,' ').replace(/\s+/g,' ')
   t=t.replace(l?l[0]:/$^/,' ').replace(ORDEN,' ').replace(/\b(si|te|le|pidiera|pido|puedes|podrias|quiero|que|por favor|porfa|con|el|la|los|las|eso|esos|esas|ese|esa|esto|estos|filtros?|filtrad[oa]s?|aplicad[oa]s?|realizad[oa]s?|hech[oa]s?|hice|pregunta|respuesta|registros|resultados?|ya|ahi|alli|de|en|un|una|se|y)\b/g,m=>/^(de|con|que|en|y|la|los|las|el)$/.test(m)?m:' ').replace(/\s+/g,' ').trim();
   const queda=t.split(' ').some(w=>w&&!CHAT_VACIAS.has(w)||/^(estados?|proveedor(es)?|facturas?|f0|vencid[oa]s?|parciales?|pendientes?)$/.test(w));
   return{dest:l&&(l[1]||l[2])||'',resto:queda?t:''}}
-return{responder,seguir,orden,nm}})();
+/* registros que cumplen los filtros de una pregunta, sin fechas (lo usa cambios.js) */
+const filtra=(q,filas,hoy)=>q.cod?filas.filter(r=>nm([r.f0,r.factura,...r.pagos.map(p=>p.doc)].join(' ')).split(/[^a-z0-9-]+/).includes(q.cod)):filas.filter(r=>pasa(r,{mon:[],est:null,rev:null,f0:null,fac:null,...q,fechas:[]},hoy,1));
+return{responder,seguir,orden,entender,filtra,nm}})();

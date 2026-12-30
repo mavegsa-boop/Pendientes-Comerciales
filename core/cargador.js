@@ -13,7 +13,7 @@ const MODULOS=[
   {id:'reporte-bi'},
   {id:'usuarios',css:true},
   {id:'novedades'},
-  {id:'chat',css:true,antes:['palabras','motor']}
+  {id:'chat',css:true,antes:['palabras','motor','cambios']}
 ];
 const CORE_JS=['util','ui','estado','api','catalogos','navegacion','segmentadores','historial','tablas','archivos','deshacer','refresco'];
 

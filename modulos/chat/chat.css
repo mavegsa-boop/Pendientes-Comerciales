@@ -25,3 +25,5 @@ main{padding-bottom:88px}
 #ch-log .ir button{background:var(--azul);color:#fff;border-color:var(--azul)}#ch-log .ir button:hover{background:var(--cabt);color:#fff}
 /* aviso en la barra de filtros: registros elegidos desde el chat */
 .slicers #s-chat:not([hidden]){display:inline-flex;align-items:center;gap:8px;align-self:flex-end;max-width:min(560px,100%);background:var(--cab);color:var(--cabt);border:1px solid #9fc3d4;border-radius:999px;padding:4px 12px;text-decoration:none;text-align:left}#s-chat span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#s-chat b{font-size:17px;line-height:1}
+/* cambios del historial */
+#ch-log .cb{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:8px 4px;border-bottom:1px solid var(--line)}#ch-log .cb b{font-weight:600}#ch-log .cb .n{font-size:12px;color:var(--mut)}#ch-log .cb p,#ch-log .cb small{grid-column:1/-1;overflow-wrap:anywhere}#ch-log .cb small{font-size:12px;color:var(--mut)}

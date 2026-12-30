@@ -1,4 +1,4 @@
-/* Módulo Cobros: vista Gráfica (barras, líneas, circular), estilo Odoo. Usa los mismos filtros que la tabla.
+/* Módulo Reportes: vista Gráfica (barras, líneas, circular), estilo Odoo. Usa los mismos registros y filtros que la tabla dinámica.
    Nunca suma monedas distintas: hay un gráfico por moneda. No se descarga. */
 (function(){
 const MED={saldo:['Saldo por cobrar',r=>r.saldo],monto:['Monto',r=>r.monto],cobrado:['Cobrado',r=>r.cobrado],n:['Cantidad de registros',()=>1]};
@@ -6,17 +6,17 @@ const DIM={prov:['Proveedor',r=>r.prov],mes:['Mes',r=>(r.fecha||'').slice(0,7)],
 const SEP={'':'Nada',estado:'Estado',area:'Área'};
 const CE={Pendiente:'#d9660f',Parcial:'#1f9ed1',Cobrado:'#1c7f55'},CAT=['#0a6f97','#e08a00','#7a4fc0','#17a077','#a8325e'],GRIS='#8b969c',UNO='#0a6f97';
 const G={on:0,t:'bar',m:'saldo',d:'prov',s:''};
-try{const x=JSON.parse(localStorage.getItem('rb-graf')||'{}');if(MED[x.m])G.m=x.m;if(DIM[x.d])G.d=x.d;if(x.s in SEP)G.s=x.s;if(['bar','line','pie'].includes(x.t))G.t=x.t;G.on=x.on?1:0}catch(_){}
-const guarda=()=>{try{localStorage.setItem('rb-graf',JSON.stringify(G))}catch(_){}};
+try{const x=JSON.parse(localStorage.getItem('rb-rep-graf')||'{}');if(MED[x.m])G.m=x.m;if(DIM[x.d])G.d=x.d;if(x.s in SEP)G.s=x.s;if(['bar','line','pie'].includes(x.t))G.t=x.t;G.on=x.on?1:0}catch(_){}
+const guarda=()=>{try{localStorage.setItem('rb-rep-graf',JSON.stringify(G))}catch(_){}};
 const op=(id,o)=>{$(id).innerHTML=Object.entries(o).map(([k,v])=>`<option value="${k}">${esc(Array.isArray(v)?v[0]:v)}</option>`).join('')};
 op('#gf-med',MED);op('#gf-dim',DIM);op('#gf-sep',SEP);
 const nomD=(d,k)=>k==='—'?'Sin '+DIM[d][0].toLowerCase():d==='mes'?mesLab(k):k;
-/* cada dato: moneda, grupo, serie y valor. Cobrado por mes usa la fecha del pago, igual que la card Cobrado */
+/* cada dato: moneda, grupo, serie y valor. Cobrado sale de los pagos; por mes usa la fecha del pago */
 function datos(){
-  const fe=$('#c-est').value,porPago=G.m==='cobrado'&&G.d==='mes',dim=DIM[G.d][1],sep=G.s?DIM[G.s][1]:null,o=[];
-  const base=r=>r.enCobro&&pasaEstado(r,fe);
-  if(porPago){for(const r of rows)if(base(r)&&(!S.prov||r.prov===S.prov)&&(!S.mon||r.moneda===S.mon))for(const p of r.pagos){const f=p.fecha||'';if((!S.anio||f.slice(0,4)===S.anio)&&(!S.mes||f.slice(5,7)===S.mes)&&+p.monto)o.push({mon:r.moneda,g:f.slice(0,7)||'—',s:sep?sep(r)||'—':'',v:+p.monto})}}
-  else for(const r of rows)if(base(r)&&slice(r)){const v=MED[G.m][1](r);if(v)o.push({mon:G.m==='n'?'':r.moneda,g:dim(r)||'—',s:sep?sep(r)||'—':'',v})}
+  const cob=G.m==='cobrado',dim=DIM[G.d][1],sep=G.s?DIM[G.s][1]:null,o=[],ya=new Set();
+  for(const{r,p}of REP.hechos()){let v;
+    if(cob)v=p?+p.monto||0:0;else{if(ya.has(r))continue;ya.add(r);v=MED[G.m][1](r)}
+    if(v)o.push({mon:G.m==='n'?'':r.moneda,g:(cob&&G.d==='mes'?(p.fecha||'').slice(0,7):dim(r))||'—',s:sep?sep(r)||'—':'',v})}
   return o}
 const corto=n=>n>=1e6?(n/1e6).toLocaleString('es-PE',{maximumFractionDigits:1})+' M':n>=1e4?Math.round(n/1e3)+' mil':n.toLocaleString('es-PE',{maximumFractionDigits:n<10?1:0});
 const val=(v,m)=>G.m==='n'?v.toLocaleString('es-PE'):fmt(v,m);
@@ -52,8 +52,8 @@ function circular(a,m){a=a.filter(g=>g.v>0);const t=r2(a.reduce((x,g)=>x+g.v,0))
   return `<div class="gf-c"><svg viewBox="0 0 200 200" width="200" height="200">${l.map((g,i)=>{const d=g.v/t*C,gap=l.length>1&&d>4?2:0,h=`<circle cx="100" cy="100" r="70" fill="none" stroke="${col(g,i)}" stroke-width="34" stroke-dasharray="${d-gap} ${C-d+gap}" stroke-dashoffset="${-ac}" transform="rotate(-90 100 100)" ${tip(nom(g)+'\n'+val(g.v,m)+' · '+pc(g.v))}/>`;ac+=d;return h}).join('')}</svg>
     <ul>${l.map((g,i)=>`<li><i style="background:${col(g,i)}"></i><span title="${esc(nom(g))}">${esc(nom(g))}</span><b>${esc(val(g.v,m))}</b><em>${pc(g.v)}</em></li>`).join('')}</ul></div>`}
 function pinta(){
-  $('#c-lista').hidden=!!G.on;$('#c-graf').hidden=!G.on;$('#cv-lista').setAttribute('aria-pressed',!G.on);$('#cv-graf').setAttribute('aria-pressed',!!G.on);
-  if(!G.on||$('#v-cobros').hidden)return;
+  $('#v-reportes').classList.toggle('graf',!!G.on);$('#rp-graf').hidden=!G.on;$('#rv-tabla').setAttribute('aria-pressed',!G.on);$('#rv-graf').setAttribute('aria-pressed',!!G.on);
+  if(!G.on||$('#v-reportes').hidden)return;
   for(const b of document.querySelectorAll('[data-gt]'))b.setAttribute('aria-pressed',b.dataset.gt===G.t);
   $('#gf-med').value=G.m;$('#gf-dim').value=G.d;$('#gf-sep').value=G.s;$('#gf-dim').disabled=G.t==='line';$('#gf-sep-l').hidden=G.t==='pie';
   const l=datos(),ord=monList(),ms=[...new Set(l.map(x=>x.mon))].sort((a,b)=>(ord.indexOf(a)+99)%99-(ord.indexOf(b)+99)%99),ss=series(),w=Math.max(300,Math.floor($('#gf-out').clientWidth));
@@ -63,10 +63,10 @@ function pinta(){
       (G.t==='pie'?circular(a,m):G.d==='mes'?ejeV(a,m,usa,w):barrasH(a,m,usa))+'</section>'}).join('')||'<div class="empty">Nada por aquí con estos filtros.</div>';
   $('#gf-nota').textContent=G.m==='cobrado'&&G.d==='mes'?'Por fecha de pago.':G.d==='mes'?'Por fecha de registro.':''}
 const pon=o=>{Object.assign(G,o);if(G.t==='line')G.d='mes';if(G.s===G.d)G.s='';guarda();pinta()};
-$('#cv-lista').onclick=()=>pon({on:0});$('#cv-graf').onclick=()=>pon({on:1});
+$('#rv-tabla').onclick=()=>{pon({on:0});REP.tabla()};$('#rv-graf').onclick=()=>pon({on:1});
 for(const b of document.querySelectorAll('[data-gt]'))b.onclick=()=>pon({t:b.dataset.gt});
 $('#gf-med').onchange=e=>pon({m:e.target.value});$('#gf-dim').onchange=e=>pon({d:e.target.value});$('#gf-sep').onchange=e=>pon(e.target.value===G.d?{s:'',d:G.d}:{s:e.target.value});
-$('#c-est').addEventListener('change',pinta);
+$('#c-est').addEventListener('change',pinta);REP.alCambiar=pinta;
 /* detalle al pasar el mouse, tocar o enfocar */
 const tt=document.createElement('div');tt.className='gf-tip';tt.hidden=true;document.body.appendChild(tt);
 const ver=(el,x,y)=>{const[a,b]=el.dataset.tip.split('\n');tt.innerHTML=`<b>${esc(b)}</b><span>${esc(a)}</span>`;tt.hidden=false;const r=tt.getBoundingClientRect();tt.style.left=Math.max(8,Math.min(x+14,innerWidth-r.width-8))+'px';tt.style.top=Math.max(8,y-r.height-12)+'px'};

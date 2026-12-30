@@ -18,7 +18,7 @@ function route(){
   $('#s-mon').closest('label').hidden=v==='promociones'||v==='acuerdos';
   $('#s-req-l').hidden=v!=='promociones'||!can('com');
   $('#s-est-l').hidden=v!=='cobros'&&v!=='reportes';
-  $('#s-q-l').hidden=v!=='reportes';
+  $('#s-q-l').hidden=v!=='overview';
   /* segmentadores siempre debajo del título del módulo */
   const sec=$('#v-'+v),hd=sec&&sec.querySelector(':scope>.head');if(hd)hd.after($('#slicers'));
   if(v==='registrar'&&!editing&&!fromPromo)resetForm();

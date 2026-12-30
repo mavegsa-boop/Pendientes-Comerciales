@@ -1,2 +1,10 @@
 /* Promociones: oculta columnas de cobro a quien no tiene Registrar/Cobros */
 .nocom .com{display:none!important}
+/* Ventana para elegir las áreas de la alerta */
+#alprdlg{width:min(440px,94vw)}
+#alpr-l{display:grid;gap:8px;margin:14px 0}
+.alpr{display:flex;flex-direction:row;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line,#dbe3e8);border-radius:8px;cursor:pointer}
+.alpr input{width:17px;height:17px;min-height:0;flex:none;margin:0}
+.alpr small{display:block;font-weight:400;opacity:.7}
+.alpr:has(input:checked){border-color:#0a5274;background:#eef6fb}
+.alpr.off{opacity:.55;cursor:default}

@@ -11,7 +11,7 @@ const PST={'Vigente':'p-Cobrado','Por vencer':'p-Parcial','Vencida':'p-Pendiente
 function openVerPromo(p){const fl=(k,v)=>`<div><small>${esc(k)}</small><b>${esc(v||'—')}</b></div>`;
   $('#vp-title').textContent=p.prov+' · '+p.nom;
   $('#vp-sub').textContent=[p.tipo,fdate(p.desde)+' – '+fdate(p.hasta)+conStock(p),p.req==='Sí'?'Requiere reporte':'Solo seguimiento'].filter(Boolean).join(' · ');
-  $('#vp-grid').innerHTML=fl('Forma de cobro',p.cobro)+fl('Activa',p.activa==='SI'?'Activada':'Desactivada')+fl('Seguimiento',p.seg||'Pendiente')+fl('Alerta a tesorería',p.alerta?'Enviada '+p.alerta:'Sin correo')+fl('Registrado por',p.por);
+  $('#vp-grid').innerHTML=fl('Forma de cobro',p.cobro)+fl('Activa',p.activa==='SI'?'Activada':'Desactivada')+fl('Seguimiento',p.seg||'Pendiente')+fl(ST.alertasPromo?'Alerta por correo':'Alerta a tesorería',p.alerta?'Enviada '+p.alerta:'Sin correo')+fl('Registrado por',p.por);
   $('#vp-mec').textContent=p.mec||'Sin mecánica registrada.';
   $('#vp-files').innerHTML=(p.archivos||[]).length?p.archivos.map(fileOf).join(''):'<span class="note">Sin archivos de promoción.</span>';
   $('#vp-edit').hidden=!canP('promociones.editar');$('#vp-edit').dataset.id=p.id;
@@ -32,6 +32,15 @@ function openPromo(p){editingPromo=p?.id||null;$('#pr-title').textContent=p?'Edi
   opts('#p2-prov',provList(),p?.prov||'','Elige proveedor');$('#p2-nom').value=p?.nom||'';opts('#p2-tipo',ST.catalogos.tipos,p?.tipo||'Sell-out');$('#p2-desde').value=p?.desde||today();$('#p2-hasta').value=p?.hasta||'';$('#p2-stock').checked=p?.finStock==='SI';syncStock();
   opts('#p2-cobro',ST.catalogos.formas,p?.cobro||'Nota de crédito');$('#p2-req').checked=p?p.req==='Sí':true;$('#p2-act').checked=p?.activa==='SI';$('#p2-act').disabled=!canP('promociones.activar');syncPrSw();$('#p2-seg').value=p?.seg||'Pendiente';$('#p2-mec').value=p?.mec||'';$('#p2-files').value='';
   $('#p2-cur').innerHTML=(p?.archivos||[]).map(fileOf).join('');$('#p2-del').hidden=!p;openPrModal()}
+/* Al activar: elegir a qué áreas va la alerta. Devuelve la lista, null si cancela o undefined si el servidor aún no lo admite */
+function pideAreas(p){const A=ST.alertasPromo;if(!A)return Promise.resolve(undefined);
+  const norm=t=>(t||'').trim().toLowerCase(),sug=A.reglas.filter(r=>norm(r.tipo)===norm(p.tipo)).map(r=>r.area),mark=sug.length?sug:['Cobranza'];
+  $('#alpr-sub').textContent=[p.prov,p.nom,p.tipo].filter(Boolean).join(' · ');
+  $('#alpr-l').innerHTML=A.areas.map(a=>{const n=a.usuarios.length;return `<label class="alpr${n?'':' off'}"><input type="checkbox" value="${esc(a.area)}"${n&&mark.includes(a.area)?' checked':''}${n?'':' disabled'}><span><b>${esc(a.area)}</b><small>${n?esc(a.usuarios.join(', ')):'Sin usuarios asignados'}</small></span></label>`}).join('');
+  const sel=()=>[...document.querySelectorAll('#alpr-l input:checked')].map(x=>x.value),txt=()=>{$('#alpr-ok').textContent=sel().length?'Activar y enviar':'Activar sin avisar'};
+  $('#alpr-l').onchange=txt;txt();
+  return new Promise(ok=>{const d=$('#alprdlg');let r=null;$('#alpr-f').onsubmit=e=>{e.preventDefault();r=sel();d.close()};$('#alpr-x').onclick=()=>d.close();d.addEventListener('close',()=>ok(r),{once:true});d.showModal()})}
+const avisoAreas=l=>l&&l.length?'Promoción activada. Alerta para '+l.join(', '):'Promoción activada sin alerta';
 /* formularios en pop up: promociones y acuerdos */
 function openPrModal(){const f=$('#f-pr');$('#prdlg .dlg').appendChild(f);f.hidden=false;$('#prdlg').showModal()}
 function closePr(){if($('#prdlg').open)$('#prdlg').close();else{$('#f-pr').hidden=true;editingPromo=null}}
@@ -47,8 +56,10 @@ $('#f-pr').addEventListener('submit',async e=>{e.preventDefault();
   const d={id:editingPromo||'',prov:$('#p2-prov').value,nom:$('#p2-nom').value.trim(),tipo:$('#p2-tipo').value,desde:$('#p2-desde').value,hasta:$('#p2-hasta').value,cobro:$('#p2-cobro').value,req:$('#p2-req').checked?'Sí':'No, solo seguimiento',activa:$('#p2-act').checked?'SI':'NO',seg:$('#p2-seg').value,mec:$('#p2-mec').value.trim()};
   if(ST.catalogos.promoStock)d.finStock=$('#p2-stock').checked&&esSellOut(d.tipo)?'SI':'';
   if(!d.prov)return toast('Elige el proveedor');if(d.hasta<d.desde)return toast('La fecha final es anterior a la inicial');
+  const antes=editingPromo&&promos.find(x=>x.id===editingPromo),activa=d.activa==='SI'&&antes?.activa!=='SI';let areas;
+  if(activa){areas=await pideAreas(d);if(areas===null)return;if(areas)d.alertaAreas=areas}
   $('#p2-save').disabled=true;const files=await readFiles($('#p2-files').files);
-  if(await act('guardarPromo',d,files)){closePr();const pv=editingPromo&&promos.find(x=>x.id===editingPromo);toast(d.req==='Sí'&&d.activa==='SI'&&!(pv&&pv.activa==='SI')?'Promoción activada. Se avisó a tesorería':'Promoción guardada')}
+  if(await act('guardarPromo',d,files)){closePr();toast(activa?(areas?avisoAreas(areas):'Promoción activada. Se envió la alerta'):'Promoción guardada')}
   $('#p2-save').disabled=false});
 $('#v-promociones').addEventListener('click',async e=>{
   const t=e.target.closest('[data-pt]');if(t){prTab=t.dataset.pt;renderPromos();return}
@@ -66,9 +77,11 @@ $('#v-promociones').addEventListener('click',async e=>{
 
 /* activar / desactivar promoción desde la tabla */
 document.addEventListener('change',async e=>{const c=e.target.closest('input[data-pact]');if(!c)return;const id=c.dataset.pact,on=c.checked;
+  let areas;const p0=promos.find(x=>x.id===id);
+  if(on&&p0){areas=await pideAreas(p0);if(areas===null){c.checked=false;return}}
   const p=promos.find(x=>x.id===id);if(p)p.activa=on?'SI':'NO';c.closest('label').title=on?'Activada':'Desactivada';
-  toast(on?(p&&p.req==='Sí'?'Promoción activada. Avisando a tesorería…':'Promoción activada'):'Promoción desactivada');
-  await actBg('activarPromo',id,on)});
+  toast(on?(areas?avisoAreas(areas):'Promoción activada'):'Promoción desactivada');
+  await actBg('activarPromo',id,on,...(areas?[areas]:[]))});
 
 alCargarCatalogos(c=>{opts('#p2-tipo',c.tipos);opts('#p2-cobro',c.formas)});
 alDibujar(renderPromos);

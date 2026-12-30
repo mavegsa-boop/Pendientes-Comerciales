@@ -15,7 +15,7 @@ function fillSlicers(){
   const anios=[...new Set([...rows.map(r=>(r.fecha||'').slice(0,4)),...acs.map(x=>(x.mes||'').slice(0,4)),...promos.flatMap(p=>[(p.desde||'').slice(0,4),(p.hasta||'').slice(0,4)]),'2026','2027'].filter(y=>/^\d{4}$/.test(y)))].sort().map(y=>[y,y]);
   const mons=[...new Set([...monList(),...rows.map(r=>r.moneda).filter(Boolean)])];
   sel('#s-prov','prov',provs.map(p=>[p,p]));sel('#s-anio','anio',anios);sel('#s-mes','mes',meses);sel('#s-mon','mon',mons.map(m=>[m,MONN[m]||m]));
-  $('#s-clear').hidden=!(S.prov||S.anio||S.mes||S.mon||S.req||S.q||($('#c-est')&&$('#c-est').value));
+  $('#s-clear').hidden=!(S.prov||S.anio||S.mes||S.mon||S.req||(S.q&&!$('#s-q-l').hidden)||($('#c-est')&&$('#c-est').value));
 }
 $('#slicers').addEventListener('change',e=>{const k={'s-prov':'prov','s-anio':'anio','s-mes':'mes','s-mon':'mon','s-req':'req'}[e.target.id];if(k){S[k]=e.target.value;renderAll()}});
 let qT;$('#s-q').addEventListener('input',e=>{S.q=e.target.value;clearTimeout(qT);qT=setTimeout(renderAll,120)});

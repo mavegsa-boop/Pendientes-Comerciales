@@ -1,0 +1,31 @@
+/* Colores Mavegsa: menú lateral y encabezados de tabla en azul, con textura suave. Logo superior */
+:root{--azul:#0a5274;--azul2:#073b55;--celeste:#0daddf;--naranja:#f9a11b;
+--ruido:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 0 0 0 -.31'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* menú lateral */
+aside{background:var(--ruido) var(--azul2);color:#fff;border-right:0}
+aside .burger{color:#fff;--dc:#fff}aside .burger:hover{background:#ffffff1f;border-color:transparent}
+aside .brand img{background:#fff;padding:3px}
+aside nav a{color:#cfe3ec}aside nav a:hover{background:#ffffff1f;color:#fff;border-color:transparent}
+aside nav a.on{background:var(--celeste);color:#042433;border-color:transparent}
+aside .side-foot{color:#a9c6d4}
+aside .me{border-top-color:#ffffff33}aside .me summary:hover{background:#ffffff1f;border-color:transparent}
+aside .me .av{background:var(--naranja);color:#2b1a00}aside .me .me-t b{color:#fff}aside .me .me-body{color:#cfe3ec}
+aside .me button.ghost{background:transparent;color:#fff;border-color:#ffffff59;--dc:#fff}aside .me button.ghost:hover{background:#ffffff1f}
+aside :is(a,button,summary):focus-visible{outline-color:#fff}
+/* encabezados de tabla */
+main thead tr,dialog thead tr{background:var(--ruido) var(--azul)}
+main thead th,dialog thead th{color:#fff;border-bottom:0;height:32px;padding-block:6px}
+main thead th.sortable:hover{color:#fff;background:#ffffff1f}
+main thead .rz:hover,main thead .rz.on{background:var(--celeste)}main thead th:not(:last-child) .rz::before{background:#ffffff4d}
+#v-reportes #pv thead th{background:var(--ruido) var(--azul);color:#fff;border-right-color:#ffffff33;border-bottom-color:#ffffff33}
+#v-reportes #pv thead th.gt{background:var(--ruido) var(--azul2)}
+#v-reportes #pv thead th button,#v-reportes #pv thead th.m button:hover{color:#fff}
+#v-reportes #pv thead .tg i{background:#fff}#v-reportes #pv thead .tg i::before,#v-reportes #pv thead .tg i::after{background:var(--azul)}
+#v-reportes #pv thead .tg.on i{background:transparent;box-shadow:inset 0 0 0 1px #fff}#v-reportes #pv thead .tg.on i::before{background:#fff}
+#v-reportes #pv thead .qx:hover,#v-reportes #pv thead .qx.mv:hover{background:#ffffff33;color:#fff}
+#v-reportes #pv thead .rpz:hover::after,#v-reportes #pv thead .rpz.on::after{background:var(--celeste)}
+/* logo superior: más grande y con espacio propio para no tapar botones ni filtros */
+/* la imagen trae mucho margen en blanco: cover recorta arriba y abajo */
+.top-img{position:absolute;top:14px;right:calc(clamp(16px,3vw,40px) - 19px);width:290px;height:52px;max-width:none;object-fit:cover}
+@media(min-width:861px){main{padding-top:52px}}
+@media(max-width:860px){.top-img{position:static;display:block;width:223px;height:40px;margin:14px 2px 0 auto}.top-img[hidden]{display:none}main{padding-top:12px}}

@@ -2,7 +2,7 @@
 let selKey=null;
 function recOf(k){if(!k||!ST)return null;const i=k.indexOf(':'),t=k.slice(0,i),id=k.slice(i+1);
   if(t==='reporte'){const r=rows.find(x=>x.id===id);return r&&{title:r.prov+' · '+(r.detalle||r.periodo),sub:'Reporte · '+r.concepto+' · '+fmt(r.monto,r.moneda),log:r.log}}
-  if(t==='promo'){const p=promos.find(x=>x.id===id);return p&&{title:p.prov+' · '+p.nom,sub:'Promoción · '+fdate(p.desde)+' – '+fdate(p.hasta),log:p.log||[]}}
+  if(t==='promo'){const p=promos.find(x=>x.id===id);return p&&{title:p.prov+' · '+p.nom,sub:'Promoción · '+fdate(p.desde)+' – '+fdate(p.hasta)+(p.finStock==='SI'?' y/o hasta agotar stock':''),log:p.log||[]}}
   if(t==='acuerdo'){const a=acs.find(x=>x.id===id);return a&&{title:a.prov+' · '+(a.mes?mesFolder(a.mes):''),sub:'Acuerdo comercial'+(a.desc?' · '+a.desc:''),log:a.log||[]}}
   if(t==='usuario'){const u=(ST.usuarios||[]).find(x=>x.email===id);return u&&{title:u.nombre,sub:'Usuario · '+u.email,log:u.log||[]}}
   return null}

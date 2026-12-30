@@ -42,11 +42,10 @@ main{padding-bottom:150px}
 .mv-ceja,.mv-boca,.mv-mira,.mv-menton{transition:transform .3s,opacity .15s}.mv-ceja,.mv-ojo,.mv-boca{transform-box:fill-box;transform-origin:center}
 .mv-ojo{animation:mvParpadea 3.6s infinite}.mv-mira{animation:mvMira 9s ease-in-out infinite}.mv-ceja{animation:mvCejas 9s ease-in-out infinite}
 .mv-mmm,.mv-oh{opacity:0}.mv-hd{transform:rotate(-24deg)}
-.mv-hi{transform:rotate(24deg);animation:mvBrazo 9s ease-in-out infinite}.mv-ante{transform-origin:0 205px;animation:mvAnte 9s ease-in-out infinite}
+.mv-hi{transform:rotate(24deg)}
 .mv-menton{transform:translateY(320px)}
-#ch-btn:hover .mv-hi{animation:none;transform:rotate(156deg);transition:transform .3s}#ch-btn:hover .mv-ante{animation:mvHola .32s ease-in-out infinite alternate}
+#ch-btn:hover .mv-ceja{animation:mvCejaD .4s ease-in-out infinite alternate}
 /* pensando: ceja arriba, mira hacia arriba, boca torcida y mano al mentón */
-.piensa .mv-hi,.duda .mv-hi{animation:none}.piensa .mv-ante,.duda .mv-ante{animation:none}
 .piensa .mv-cab{animation:mvPiensa 1.5s ease-in-out infinite alternate}.piensa .mv-mira{animation:mvBusca 1.5s ease-in-out infinite alternate}
 .piensa .mv-ci{animation:none;transform:translateY(10px) rotate(14deg)}.piensa .mv-cd{animation:mvCejaD .75s ease-in-out infinite alternate}
 .piensa .mv-rie,.duda .mv-rie{opacity:0}.piensa .mv-mmm{opacity:1;animation:mvMmm .75s ease-in-out infinite alternate}.piensa .mv-menton{transform:none}
@@ -55,9 +54,6 @@ main{padding-bottom:150px}
 /* no entendió: cejas preocupadas, boca en "o" y niega con la cabeza */
 .duda .mv-oh{opacity:1}.duda .mv-cab{animation:mvNo .7s ease-in-out 3}.duda .mv-ci{animation:none;transform:translateY(-8px) rotate(-22deg)}.duda .mv-cd{animation:none;transform:translateY(-8px) rotate(22deg)}
 @keyframes mvRespira{50%{transform:scale(1.012) translateY(-3px)}}
-@keyframes mvBrazo{0%,3%{transform:rotate(24deg)}8%,34%{transform:rotate(156deg)}40%,100%{transform:rotate(24deg)}}
-@keyframes mvAnte{0%,8%{transform:none}11%{transform:rotate(24deg)}15%{transform:rotate(-16deg)}19%{transform:rotate(24deg)}23%{transform:rotate(-16deg)}27%{transform:rotate(24deg)}31%{transform:rotate(-16deg)}35%,100%{transform:none}}
-@keyframes mvHola{from{transform:rotate(-16deg)}to{transform:rotate(24deg)}}
 @keyframes mvCabeza{0%,4%,100%{transform:none}10%,32%{transform:rotate(-5deg)}40%,52%{transform:none}60%,72%{transform:rotate(4deg)}80%{transform:none}}
 @keyframes mvCejas{0%,6%,38%,100%{transform:none}10%,16%{transform:translateY(-14px)}20%{transform:none}24%,30%{transform:translateY(-14px)}60%,72%{transform:translateY(-10px)}}
 @keyframes mvMira{0%,44%,100%{transform:none}50%,56%{transform:translateX(-13px)}62%,72%{transform:translateX(15px)}80%{transform:none}}

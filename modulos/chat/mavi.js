@@ -1,6 +1,6 @@
 /* Mavi, la mascota del chat, dibujada por piezas en SVG para que el CSS mueva cada una:
-   cejas, ojos, boca, cabeza y brazos (ver "Mavi" en chat.css).
-   Gestos: normal (saluda, parpadea, mira a los lados), .piensa, .habla y .duda (no entendió). */
+   cejas, ojos, boca, cabeza y mano (ver "Mavi" en chat.css).
+   Gestos: normal (parpadea, mira a los lados, sube las cejas), .piensa, .habla y .duda (no entendió). */
 const mavi=(function(){let n=0;
 const ojo=(x,y)=>`<g class="mv-ojo"><ellipse cx="${x}" cy="${y}" rx="19" ry="36" fill="#15181c"/><ellipse cx="${x+2}" cy="${y-15}" rx="7.5" ry="11" fill="#fff"/></g>`;
 /* mano: trazos gruesos con borde (primero todos los bordes, luego el blanco) */
@@ -33,7 +33,6 @@ return`<svg class="mavi" viewBox="0 0 880 650" role="img" aria-label="Mavi"><def
 </g>
 <g class="mv-brd" transform="translate(690 588)"><g class="mv-hd"><path d="M-46 -34C0 -52 44 -20 52 30L74 230L-66 230L-56 60Z" fill="${u('g')}" stroke="#15181c" stroke-width="7"/></g></g>
 <g transform="translate(280 588)"><g class="mv-hi"><g transform="scale(.87)">
- <g class="mv-ante"><path d="M-33 190L-28 372L30 372L35 190Z" fill="#f4f5f9" stroke="#15181c" stroke-width="7"/>${mano([[-24,400,-62,486],[-8,410,-22,520],[10,410,20,520],[24,400,58,490],[26,372,76,408]],[0,398,34,34])}</g>
  <path d="M46 -34C0 -52 -44 -20 -52 30L-72 226C-30 244 40 244 72 226L56 60Z" fill="${u('g')}" stroke="#15181c" stroke-width="7"/><path d="M-70 208C-28 226 40 226 70 208" fill="none" stroke="#15181c" stroke-width="7"/><path d="M-20 60C-28 110 -28 140 -34 170M24 80C22 120 26 140 30 165" fill="none" stroke="#6d7076" stroke-width="6"/></g></g></g>
 <g class="mv-menton"><path d="M596 520L640 720L720 720L664 500Z" fill="#f4f5f9" stroke="#15181c" stroke-width="7"/>${mano([[600,500,512,470],[606,522,536,508],[616,540,560,540],[618,482,592,420]],[624,506,36,36])}</g>
 </g></svg>`}})();

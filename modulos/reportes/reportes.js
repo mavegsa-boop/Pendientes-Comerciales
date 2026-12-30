@@ -50,7 +50,7 @@ function calcula(){
   const vals=xs=>hojas.map(h=>{const y=xs.filter(x=>h.s.has(x)&&(!h.m||x.r.moneda===h.m));return y.length?VAL[h.v].f(y,h.m):null});
   const oi=P.ord?hojas.findIndex(h=>h.id===P.ord.id):-1,sg=P.ord&&P.ord.asc?1:-1;
   const llena=nd=>{nd.vals=vals(nd.fs);nd.h.forEach(llena);if(oi>=0)nd.h.sort((a,b)=>(a.vals[oi]===null)-(b.vals[oi]===null)||sg*(a.vals[oi]-b.vals[oi]))};llena(F);
-  return{fs,hojas,cab,F,sinF,abajo:!!P.pf&&F.h.length>0}}
+  return{fs,hojas,cab,F,C,sinF,abajo:!!P.pf&&F.h.length>0}}
 const titV=h=>VAL[h.v].n+(h.m?' '+(sym[h.m]||h.m):'');
 const fmtV=(h,v)=>v===null?'':v===0?'–':VAL[h.v].pc?(v*100).toLocaleString('es-PE',{maximumFractionDigits:1})+'%':VAL[h.v].m?fmtN(v):v.toLocaleString('es-PE');
 const libres=()=>Object.keys(DIM).filter(d=>!P.filas.includes(d)&&!P.cols.includes(d));
@@ -90,7 +90,10 @@ new ResizeObserver(()=>{const t=$('#pv table');if(t&&t.offsetWidth&&!t.classList
 document.fonts&&document.fonts.ready.then(()=>{if(ST&&!$('#v-reportes').hidden)tabla()});
 const guarda=()=>{try{localStorage.setItem('rb-pivot',JSON.stringify(P))}catch(x){}};
 /* la vista Gráfica usa los mismos registros y filtros que la tabla */
-const REP=window.REP={hechos,tabla,alCambiar:null};
+/* la gráfica dibuja este mismo armado (P): lo que se cambia en una vista se ve en la otra */
+const REP=window.REP={hechos,DIM,VAL,SEP,ord,calcula,tabla,alCambiar:null,get P(){return P},
+  campo(e,d){const[ds,ab]=EJE[e],[od,oa]=EJE[e==='f'?'c':'f'];P[ds]=d?[d]:[];P[ab]=d?['']:[];if(d&&P[od].includes(d)){P[od]=[];P[oa]=[]}P.ord=null;rep()},
+  medida(de,a){P.vals=Object.keys(VAL).filter(v=>v===a||v!==de&&P.vals.includes(v));P.ord=null;rep()}};
 function rep(){tabla();guarda();if(REP.alCambiar)REP.alCambiar()}
 
 /* ---- quitar valores: equis en cada grupo, lista con casillas y etiquetas para devolverlos ---- */

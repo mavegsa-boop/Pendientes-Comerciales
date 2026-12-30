@@ -1,6 +1,6 @@
 /* Estado de la app: sesión, datos cargados del servidor, permisos y refresco de pantallas */
 let token=null,ST=null,rows=[],promos=[],acs=[],mods=[],editing=null,current=null,fromPromo=null,editingPromo=null,editingUser=null,ovTab='',prTab='activas';
-const S={prov:'',anio:'',mes:'',mon:'',req:'',q:''};
+const S={prov:'',anio:'',mes:'',mon:'',req:'',q:'',ids:null,idsT:''}; /* ids: registros que pidió el chat, idsT: su descripción */
 /* acceso por módulo */
 const can=a=>({reg:mods.includes('registrar'),pay:mods.includes('cobros'),admin:mods.includes('usuarios'),view:mods.includes('resumen'),com:mods.includes('registrar')||mods.includes('cobros')})[a]||false;
 /* permiso por botón: sin valor en el usuario = todo lo de su módulo; con valor = solo lo marcado */
@@ -33,6 +33,6 @@ function load(st){setStatus('');st.reportes=st.reportes.filter(r=>!BORRADOS.has(
   /* la factura vive en una sola columna: factura (V). docCobro queda como respaldo de datos antiguos */
   for(const r of st.reportes)if(!r.factura&&r.docCobro)r.factura=r.docCobro;
   ST=st;mods=st.me.modulos;rows=st.reportes.map(enrich);promos=st.promos;acs=st.acuerdos;fillCatalogs();renderMe();route();renderAll()}
-function renderAll(){fillSlicers();for(const fn of RENDERS)fn();markSel();if($('#drawer').classList.contains('open'))renderDrawer()}
+function renderAll(){fillSlicers();for(const fn of RENDERS)fn();markSel();if($('#drawer').classList.contains('open')){if(ACC_N!==drAcc&&!BG_N)drPide();renderDrawer()}}
 /* cambio local inmediato (la pantalla no espera al servidor) */
 function setLocal(id,patch){const r=rows.find(x=>x.id===id);if(r)Object.assign(r,patch);const o=((ST&&ST.reportes)||[]).find(x=>x.id===id);if(o)Object.assign(o,patch);renderAll()}

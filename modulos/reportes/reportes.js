@@ -26,7 +26,7 @@ const VAL={
 let P={vals:['sal'],filas:['prov'],cols:['area'],af:[''],ac:[''],ord:null,ex:{},w:{}};
 const EJE={f:['filas','af'],c:['cols','ac']},SEP='\u0001';
 const txt=(d,k)=>DIM[d].t?DIM[d].t(k):k,nivel=id=>id.split(SEP).length-1;
-const todos=()=>rows.filter(r=>r.enCobro&&slice(r)&&pasaEstado(r,$('#c-est').value)).flatMap(r=>r.pagos.length?r.pagos.map(p=>({r,p})):[{r,p:null}]);
+const todos=()=>rows.filter(r=>r.enCobro&&slice(r)&&delChat(r)&&pasaEstado(r,$('#c-est').value)).flatMap(r=>r.pagos.length?r.pagos.map(p=>({r,p})):[{r,p:null}]);
 /* P.ex = valores quitados por campo: {est:['3Cobrado']}. No entran en totales ni en el Excel */
 const quitado=x=>Object.keys(P.ex).some(d=>P.ex[d].includes(DIM[d].k(x.r,x.p)));
 const hechos=()=>todos().filter(x=>!quitado(x));

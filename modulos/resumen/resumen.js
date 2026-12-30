@@ -1,6 +1,6 @@
 /* Módulo Resumen / Overview */
 function renderOverview(){
-  const list=rows.filter(r=>slice(r)&&busca(r));
+  const list=rows.filter(r=>slice(r)&&busca(r)&&delChat(r));
   const n=list.length,cob=list.filter(r=>r.estado==='Cobrado').length,pend=n-cob,ven=list.filter(r=>r.vencido).length;
   let html=`<div class="card kpi"><div class="lab">Reportes realizados</div><div class="val">${n}</div><div class="sub">${ven?ven+' vencido'+(ven>1?'s':'')+' sin cobrar':'Ninguno vencido'}</div></div>`;
   for(const m of S.mon?[S.mon]:monList()){const t=totals(list,m);html+=`<div class="card kpi"><div class="lab">Por cobrar en ${(MONN[m]||m).toLowerCase()}</div><div class="val">${fmt0(t.sal,m)}</div><div class="sub">Cobrado ${fmt0(t.cob,m)} de ${fmt0(t.monto,m)}</div></div>`}

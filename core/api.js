@@ -1,9 +1,10 @@
 /* Conexión con Apps Script (reemplaza google.script.run).
    Cada llamada es un POST a la URL /exec con {fn, args}. Se envía como texto plano
    para que el navegador no pida permiso previo (CORS) y Apps Script lo acepte. */
+/* sinHist: el historial no viaja con los registros; se descarga solo al abrirlo (F6 o chat) */
 async function rpc(fn,args){
   let r;
-  try{r=await fetch(APP_CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:args||[]}),redirect:'follow'})}
+  try{r=await fetch(APP_CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:args||[],sinHist:true}),redirect:'follow'})}
   catch(e){throw new Error('Sin conexión con el servidor. Revisa tu internet.')}
   if(!r.ok)throw new Error('El servidor no respondió ('+r.status+')');
   let j;try{j=await r.json()}catch(e){throw new Error('Respuesta inválida del servidor. ¿La implementación de Apps Script tiene acceso "Cualquier usuario"?')}

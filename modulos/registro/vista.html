@@ -11,7 +11,7 @@
         <label>Descripción *<input id="r-det" placeholder="Ej. Acuerdo B4 Jul–Ago 2026" required></label>
         <label>Periodo *<select id="r-per" required><option value="">Elige mes</option><option>Enero</option><option>Febrero</option><option>Marzo</option><option>Abril</option><option>Mayo</option><option>Junio</option><option>Julio</option><option>Agosto</option><option>Setiembre</option><option>Octubre</option><option>Noviembre</option><option>Diciembre</option></select></label>
         <label>Moneda *<select id="r-mon"><option>PEN</option><option>USD</option></select></label>
-        <label>Monto a cobrar (sin IGV) *<input id="r-monto" type="number" step="0.01" min="0.01" inputmode="decimal" required></label>
+        <label>Monto a cobrar (sin IGV)<input id="r-monto" type="number" step="0.01" min="0" placeholder="0.00" inputmode="decimal"></label>
         <label>Fecha de registro *<input id="r-fecha" type="date" required></label>
         <label id="r-venc-l" hidden>Fecha compromiso *<input id="r-venc" type="date"></label>
         <label>Método de Pago<div class="sel-add"><select id="r-forma"><option>Nota de crédito</option><option>Transferencia</option><option>Descuento en factura</option><option>Producto</option><option>Gift card</option><option>Vales</option></select><button type="button" class="ghost sm add" data-cat="forma" data-target="#r-forma" aria-label="Agregar a la lista" title="Agregar a la lista">+</button></div></label>

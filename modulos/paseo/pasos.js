@@ -9,7 +9,7 @@ const PASOS=[
   {v:'overview',m:'Resumen',en:'#nw-new',t:'Nuevo pendiente',d:'Registra lo que un proveedor nos debe. Elige el área y completa los datos. Si aún no sabes el monto, lo pones después con Editar.'},
   {v:'overview',m:'Resumen',en:'#slicers',chico:'#s-area',t:'Filtros',d:'Elige proveedor, área, año, mes o moneda. La tabla y las cifras cambian al momento.'},
   {v:'overview',m:'Resumen',en:'#s-q-l',t:'Buscar en la descripción',d:'Escribe parte del texto, por ejemplo "rebate jun", y quedan solo esos registros.'},
-  {v:'overview',m:'Resumen',en:'#t-ov tbody .sw',t:'Check de Revisado',d:'Actívalo cuando el pendiente esté conforme. Sin este check no se puede enviar a Cobros.',si:()=>canP('resumen.revisar')},
+  {v:'overview',m:'Resumen',en:'#t-ov tbody .sw',t:'Check de Revisado',d:'Actívalo cuando el pendiente esté conforme: sin él no pasa a Cobros. El tiempo que demores impactará en tu indicador de pendientes, así que recuerda siempre activarlo. También te llegarán correos de alerta cuando alguien cree un registro a tu nombre.',si:()=>canP('resumen.revisar')},
   {v:'overview',m:'Resumen',en:'#t-ov tbody [data-cobrar]',otro:'#t-ov tbody button:disabled',t:'Cobrar',d:'Envía el pendiente ya revisado al módulo Cobros.',si:()=>can('reg')&&canP('resumen.cobrar')},
   {v:'overview',m:'Resumen',en:'#t-ov tbody [data-edit]',t:'Editar',d:'Corrige o completa el pendiente: monto, F0, responsable o archivos.'},
 
@@ -31,5 +31,5 @@ const PASOS=[
   {v:'usuarios',m:'Usuarios',en:PASEO_MENU('usuarios'),t:'Usuarios',d:'Crea accesos y decide qué módulos, botones y áreas tiene cada persona.'},
 
   {m:'Cuenta',en:'#me summary',t:'Tu cuenta',d:'Aquí cambias tu contraseña, sales o vuelves a ver este paseo. Y con la tecla F6 ves quién cambió cada registro.'},
-  {m:'Mavi',en:'#ch-btn',t:'¿Buscas algo rápido? Pregúntame',d:'Escribe como hablas: "pendientes de Comercial sin check" o "cuánto debe Eternit". Te respondo y te abro el módulo con esos registros ya filtrados.'}
+  {m:'Mavi',en:'#ch-btn',t:'Pregúntame directamente a mí',d:'Si tienes dudas o no quieres buscar en filtros, puedes preguntarme directamente a mí. Te ayudo y te llevo al registro que buscas.'}
 ];

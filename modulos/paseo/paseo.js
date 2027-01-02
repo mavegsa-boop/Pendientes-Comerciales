@@ -10,11 +10,14 @@ const aqui=()=>VIEWS.find(v=>!$('#v-'+v).hidden)||'overview';
 function arma(){return PASOS.filter(p=>{if(p.v&&!ok(p.v)||p.si&&!p.si())return false;if(!p.en)return true;if(p.v&&aqui()!==p.v)go(p.v);return!!blanco(p)})}
 function inicia(){if(!P.hidden||!ST)return;if(typeof drawer==='function')drawer(false);$('#me').open=false;const x=$('#ch-x');if(!$('#ch-pan').hidden)x.click();
   vista=aqui();foco=document.activeElement;P.hidden=false;P.classList.add('arma');l=arma();i=0;if(!$('#ps-mv').firstChild)$('#ps-mv').innerHTML=mavi();P.classList.remove('arma');paso();reloj=setInterval(()=>pinta(),250)}
-function cierra(){clearInterval(reloj);P.hidden=true;visto('paseo',1);go(ok(vista)?vista:aqui());scrollTo(0,0);if(foco&&foco.isConnected)foco.focus({preventScroll:true})}
-function paso(){const p=l[i];const donde=p.v||vista;if(aqui()!==donde)go(donde);if(!p.v)scrollTo(0,0);
+function cierra(){clearInterval(reloj);P.hidden=true;visto('paseo',1);go(ok(vista)?vista:aqui());scrollTo(0,0);sinCorrer();if(foco&&foco.isConnected)foco.focus({preventScroll:true})}
+const sinCorrer=()=>document.querySelectorAll('main .scroll').forEach(x=>x.scrollLeft=0);
+function paso(){const p=l[i];const donde=p.v||vista;if(aqui()!==donde)go(donde);if(!p.v){scrollTo(0,0);sinCorrer()}
   $('#ps-m').textContent=p.m;$('#ps-t').textContent=p.t;$('#ps-d').textContent=p.d;$('#ps-n').textContent=i?`${i} de ${l.length-1}`:'';
   P.querySelector('.ps-av i').style.width=i/(l.length-1)*100+'%';$('#ps-at').hidden=!i;$('#ps-no').hidden=i===l.length-1;$('#ps-sg').textContent=!i?'Empezar':i===l.length-1?'Terminar':'Siguiente';
   const e=blanco(p);if(e){const r=e.getBoundingClientRect();if(!e.closest('aside')&&(r.top<70||r.bottom>innerHeight-70))e.scrollIntoView({block:'center',inline:'nearest'});else if(r.left<0||r.right>innerWidth)e.scrollIntoView({block:'nearest',inline:'center'})}
+  /* pantalla baja: si el globo no entra ni arriba ni abajo, sube lo señalado hasta quedar bajo el menú */
+  if(e&&!e.closest('aside')&&innerWidth<=860){const r=e.getBoundingClientRect(),h=G.offsetHeight+80;if(r.top<h&&innerHeight-r.bottom<h)scrollBy(0,r.top-76)}
   ult='';pinta(1);$('#ps-sg').focus({preventScroll:true})}
 /* coloca el hueco, el globo donde haya más sitio y la flecha entre los dos */
 function pinta(nuevo){const p=l[i],e=blanco(p),W=innerWidth,H=innerHeight,g={w:G.offsetWidth,h:G.offsetHeight};

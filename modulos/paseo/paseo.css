@@ -1,0 +1,19 @@
+/* Paseo guiado */
+#paseo{position:fixed;inset:0;z-index:38}
+#paseo.arma>*{visibility:hidden}#paseo.arma{background:#0a2a3ab8}
+#ps-luz{position:absolute;border-radius:12px;box-shadow:0 0 0 3px var(--naranja),0 0 0 200vmax #0a2a3ab8;transition:left .35s,top .35s,width .35s,height .35s}
+#paseo.centro #ps-luz{box-shadow:0 0 0 200vmax #0a2a3ab8}#paseo.centro #ps-fl{display:none}
+#ps-fl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;animation:ps-empuja 1s .5s infinite ease-in-out}
+#ps-fl path{fill:none;stroke:var(--naranja);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#ps-fl .l{stroke-dasharray:var(--n)}#ps-fl.va .l{animation:ps-traza .45s ease-out both}#ps-fl.va .p{animation:ps-sale .2s .35s both}
+@keyframes ps-traza{from{stroke-dashoffset:var(--n)}to{stroke-dashoffset:0}}
+@keyframes ps-sale{from{opacity:0}to{opacity:1}}
+@keyframes ps-empuja{50%{transform:translate(var(--dx),var(--dy))}}
+#ps-globo{position:absolute;left:0;top:0;width:min(380px,calc(100vw - 24px));background:#fff;color:var(--ink);border-radius:16px;padding:18px 18px 16px;box-shadow:0 18px 50px #0006;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.ps-cab{display:flex;gap:12px;align-items:center}
+#ps-mv{flex:none;width:64px;height:56px;border-radius:12px;background:var(--cab);overflow:hidden;display:block}#ps-mv .mavi{width:92px;height:auto;margin:2px 0 0 -18px;display:block}
+.ps-cab small{display:block;font-size:13px;color:var(--azul);font-weight:600}.ps-cab h3{margin:0;font-size:18px;line-height:1.25}
+#ps-d{margin:12px 0 14px;font-size:15px;line-height:1.5}
+.ps-av{height:4px;border-radius:4px;background:var(--cab);overflow:hidden}.ps-av i{display:block;height:100%;background:var(--azul);transition:width .3s}
+.ps-bot{display:flex;align-items:center;gap:8px;margin-top:12px}.ps-bot button{padding:0 14px}.ps-bot #ps-sg{background:var(--azul)}
+.ps-bot .ps-no{background:none;color:var(--mut);padding:0 6px;--dc:var(--mut)}#ps-n{margin:0 auto;font-size:13px;color:var(--mut);white-space:nowrap}

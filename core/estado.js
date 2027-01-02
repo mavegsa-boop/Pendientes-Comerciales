@@ -1,6 +1,6 @@
 /* Estado de la app: sesión, datos cargados del servidor, permisos y refresco de pantallas */
 let token=null,ST=null,rows=[],promos=[],acs=[],mods=[],editing=null,current=null,fromPromo=null,editingPromo=null,editingUser=null,ovTab='',prTab='activas';
-const S={prov:'',anio:'',mes:'',mon:'',req:'',q:'',ids:null,idsT:''}; /* ids: registros que pidió el chat, idsT: su descripción */
+const S={prov:'',area:'',anio:'',mes:'',mon:'',req:'',q:'',ids:null,idsT:''}; /* ids: registros que pidió el chat, idsT: su descripción */
 /* acceso por módulo */
 const can=a=>({reg:mods.includes('registrar'),pay:mods.includes('cobros'),admin:mods.includes('usuarios'),view:mods.includes('resumen'),com:mods.includes('registrar')||mods.includes('cobros')})[a]||false;
 /* permiso por botón: sin valor en el usuario = todo lo de su módulo; con valor = solo lo marcado */
@@ -9,6 +9,8 @@ const canP=k=>{const m=(ST&&ST.me&&ST.me.permisos)||'';return m===''||m.split(',
 /* Cada módulo se registra aquí para dibujarse y para llenar sus listas.
    Así este archivo no necesita saber qué módulos existen. */
 const RENDERS=[],LLENAR_LISTAS=[];
+/* lo que se muestra al ingresar: novedades, saludo, paseo. nueva=true si acaba de poner su contraseña */
+const AL_ENTRAR=[];const alEntrar=fn=>AL_ENTRAR.push(fn),entro=nueva=>{for(const fn of AL_ENTRAR)fn(nueva)};
 const alDibujar=fn=>RENDERS.push(fn);
 const alCargarCatalogos=fn=>LLENAR_LISTAS.push(fn);
 

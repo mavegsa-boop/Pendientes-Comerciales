@@ -16,6 +16,7 @@ function route(){
   for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.v===v);
   $('#slicers').hidden=v==='registrar'||v==='usuarios'||v==='reporte';
   $('#s-mon').closest('label').hidden=v==='promociones'||v==='acuerdos';
+  $('#s-area').closest('label').hidden=v==='promociones'||v==='acuerdos';
   $('#s-req-l').hidden=v!=='promociones'||!can('com');
   $('#s-est-l').hidden=v!=='cobros'&&v!=='reportes';
   $('#s-q-l').hidden=v!=='overview';

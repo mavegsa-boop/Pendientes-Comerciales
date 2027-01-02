@@ -48,15 +48,15 @@ function irA(R){if(!R.ids||!R.ids.length)return'';const b=['cobros','resumen','r
   return b.length?`<div class="su ir">${b.map(x=>`<button type="button" data-ch="${acc.push(x)-1}">${esc(x.t)} (${x.n})</button>`).join('')}</div>`:''}
 /* usa los filtros normales si dan exactamente los mismos registros; si no, fija la lista y lo indica en la barra */
 function abreMod(d,R){const l=enMod(d,R.ids),ids=new Set(l.map(r=>r.id)),q=R.q||{},v=MODS[d][0],uno=x=>x&&x.length===1?x[0]:'',f=uno(q.fechas),mes=f&&f.mes&&!q.porv;
-  const pone=o=>{Object.assign(S,{prov:'',anio:'',mes:'',mon:'',req:'',q:'',ids:null,idsT:''},o);$('#s-q').value=S.q};
+  const pone=o=>{Object.assign(S,{prov:'',area:'',anio:'',mes:'',mon:'',req:'',q:'',ids:null,idsT:''},o);$('#s-q').value=S.q};
   const est=d==='resumen'?'':q.fin==='por'?'finalizar':q.est==='parcial'?'Parcial':q.est==='cobrado'?'Cobrado':q.est==='abierto'||q.med==='saldo'&&q.op!=='contar'?'abiertos':'';
   const tab=d!=='resumen'?'':q.est==='cobrado'?'Cobrado':q.est==='abierto'||q.med==='saldo'&&q.op!=='contar'?'Pendiente':'';
-  const D=q.dims||{},base={prov:uno(D.prov)||'',mon:uno(q.mon)||'',anio:mes?f.d.slice(0,4):'',mes:mes?f.d.slice(5,7):'',q:d==='resumen'?(q.texto||[]).join(' '):''};
+  const D=q.dims||{},base={prov:uno(D.prov)||'',area:uno(D.area)||'',mon:uno(q.mon)||'',anio:mes?f.d.slice(0,4):'',mes:mes?f.d.slice(5,7):'',q:d==='resumen'?(q.texto||[]).join(' '):''};
   const igual=(e,t)=>{const x=rows.filter(r=>(d==='resumen'||r.enCobro)&&slice(r)&&(d!=='resumen'||busca(r)&&(!t||(r.estado==='Cobrado')===(t==='Cobrado')))&&(d==='resumen'||pasaEstado(r,e)));return x.length===ids.size&&x.every(r=>ids.has(r.id))};
   let e='',t='';pone(base);if(igual('',''));else if(igual(est,tab)){e=est;t=tab}else pone({ids,idsT:q.n&&q.op==='listar'?R.tit:R.chips.filter(c=>!/^(Resumen|Cantidad de|Registros$|Monto emitido$)/.test(c)).join(' · ')||l.length+' registros'});
   $('#s-req').value='';$('#c-est').value=e;ovTab=t;go(v);renderAll();scrollTo(0,0);abrir(false);toast(`${MODS[d][1]}: ${l.length} ${l.length===1?'registro':'registros'} de tu pregunta`)}
 /* promociones, acuerdos, usuarios y Reporte BI: responde modulos.js */
-function abreOtro(m){Object.assign(S,{prov:m.prov||'',anio:'',mes:'',mon:'',req:'',q:'',ids:null,idsT:''});$('#s-q').value='';$('#s-req').value='';if(m.v==='promociones')prTab=m.est==='Vencida'?'vencidas':m.est?'activas':'todas';go(m.v);renderAll();scrollTo(0,0);abrir(false)}
+function abreOtro(m){Object.assign(S,{prov:m.prov||'',area:'',anio:'',mes:'',mon:'',req:'',q:'',ids:null,idsT:''});$('#s-q').value='';$('#s-req').value='';if(m.v==='promociones')prTab=m.est==='Vencida'?'vencidas':m.est?'activas':'todas';go(m.v);renderAll();scrollTo(0,0);abrir(false)}
 function otros(t,o,R=OTROS.responder(t,today())){if(!R)return false;prevH=ctx=null;anota(o||t,R);const y=pon('yo',esc(o||t));pon('re',pinta(R));gesto(R.vacio?'duda':'habla');baja(y);if(R.ir&&R.mod)abreOtro(R.mod);return true}
 /* preguntas sobre cambios: pide el historial al servidor (el mismo de F6) solo cuando hace falta */
 let prevH=null;

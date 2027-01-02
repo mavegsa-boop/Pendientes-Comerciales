@@ -17,3 +17,4 @@ function verNovedades(alEntrar){
   try{sessionStorage.setItem('rb-nov',NOVEDADES_HASTA)}catch(x){}
 }
 $('#nov-ok').onclick=()=>$('#novdlg').close();
+alEntrar(verNovedades);

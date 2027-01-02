@@ -13,7 +13,9 @@ const MODULOS=[
   {id:'reporte-bi'},
   {id:'usuarios',css:true},
   {id:'novedades'},
-  {id:'chat',css:true,antes:['palabras','motor','cambios','modulos','mavi'],extra:['admin']}
+  {id:'chat',css:true,antes:['palabras','motor','cambios','modulos','mavi'],extra:['admin']},
+  {id:'saludo',css:true},
+  {id:'paseo',css:true,antes:['pasos']}
 ];
 const CORE_JS=['util','ui','estado','api','catalogos','navegacion','segmentadores','historial','tablas','archivos','deshacer','refresco'];
 

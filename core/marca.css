@@ -38,3 +38,5 @@ main thead .rz:hover,main thead .rz.on{background:var(--celeste)}main thead th:n
 .top-img{position:absolute;top:14px;right:calc(clamp(16px,3vw,40px) - 19px);width:290px;height:52px;max-width:none;object-fit:cover}
 @media(min-width:861px){main{padding-top:52px}}
 @media(max-width:860px){.top-img{position:static;display:block;width:223px;height:40px;margin:14px 2px 0 auto}.top-img[hidden]{display:none}main{padding-top:12px}}
+/* celular: menú en una sola fila que se desliza, con el nombre del módulo abierto (antes ocupaba media pantalla) */
+@media(max-width:860px){aside .brand{display:none}aside nav{flex-direction:row;overflow-x:auto;min-width:0;scrollbar-width:none}aside nav a{flex:none}aside nav a.on span{display:inline}}

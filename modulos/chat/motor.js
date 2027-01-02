@@ -6,7 +6,7 @@ const nm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowe
 const red=n=>Math.round(n*100)/100,pad=n=>String(n).padStart(2,'0');
 const MESN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'];
 const MEDN={saldo:'Saldo por cobrar',cobrado:'Cobrado',monto:'Monto emitido',pct:'Porcentaje cobrado',n:'Registros'};
-const DIMS={prov:['Proveedor',r=>r.prov],area:['Área',r=>r.area],sub:['Subárea',r=>r.subarea],concepto:['Tipo de pendiente',r=>r.concepto],forma:['Forma de cobro',r=>r.forma],resp:['Responsable',r=>r.resp],clase:['Clase',r=>r.clase]};
+const DIMS={prov:['Proveedor',r=>r.prov],area:['Área',r=>r.area||'Comercial'],sub:['Subárea',r=>r.subarea],concepto:['Tipo de pendiente',r=>r.concepto],forma:['Forma de cobro',r=>r.forma],resp:['Responsable',r=>r.resp],clase:['Clase',r=>r.clase]};
 const GRUPO={proveedor:'prov',proveedores:'prov',mes:'mes',meses:'mes',area:'area',areas:'area',tipo:'concepto',tipos:'concepto',concepto:'concepto',conceptos:'concepto',estado:'estado',estados:'estado',responsable:'resp',responsables:'resp',forma:'forma',formas:'forma',subarea:'sub',subareas:'sub',moneda:'moneda',monedas:'moneda',clase:'clase',clases:'clase'};
 const PL={prov:'proveedores',mes:'meses',area:'áreas',sub:'subáreas',concepto:'tipos',estado:'estados',resp:'responsables',forma:'formas de cobro',moneda:'monedas',clase:'clases'};
 const CAMPOS='proveedor(?:es)?|mes(?:es)?|areas?|subareas?|tipos?|conceptos?|estados?|responsables?|formas?|monedas?|clases?';
@@ -55,6 +55,8 @@ function fechas(t,hoy,filas,futuro){
   return{f:out,usa}}
 
 /* ---------- entender ---------- */
+const REV_NO=new RegExp('\\b(?:no|sin|falta\\w*|aun no|todavia no)(?: (?:se|ha|han|sido|fue|fueron|esta|estan|este|esten|tiene|tienen|tenga|tengan|hay|hayan|haya|cuenta|cuentan|cuenten|con|dado|dieron|dar|darles?|pas\\w+|marca\\w*|puesto|pusieron|poner|como|el|la|su|de|por|ningun|filtrar))* (?:revisad[oa]s?|revisar|revision|checks?)\\b'+
+  '|\\b(?:por|para|debo|deben?|toca|(?:tengo|tenemos|hay) que|pendientes? de) (?:revisar|revision|checks?|(?:dar|poner)(?:les?)?(?: el)? (?:check|revisado))\\b|\\b(?:revisad[oa]s?|checks?) (?:en |esta |= ?)?(?:vaci[oa]s?|apagad[oa]s?|desactivad[oa]s?|desmarcad[oa]s?|no(?= *$))');
 function entender(txt,filas,ctx,hoy){
   const q={txt,med:null,op:null,g:null,n:0,asc:false,dims:{},fechas:[],mon:[],est:null,venc:false,f0:null,fac:null,fin:null,porv:false,prom:false,texto:[],cod:null,dias:0,rev:null,nose:[],dudas:[],seg:false};
   let t=' '+nm(txt).replace(/[¿?¡!;:()]/g,' ').replace(/,/g,' ')+' ';
@@ -62,7 +64,8 @@ function entender(txt,filas,ctx,hoy){
   t=t.replace(/["“”']([^"“”']{2,})["“”']/g,(_,x)=>{q.texto.push(x.trim().replace(/[^a-z0-9]+/g,' '));return' '});
   for(const[a,b]of Object.entries(CHAT_SINONIMOS))t=/^[a-z]/.test(a)?t.replace(new RegExp('(^|[^a-z0-9])'+a+'(?=[^a-z0-9]|$)','g'),'$1'+b):t.split(a).join(b);
   t=t.replace(/\b(?:muestr|mostr)[a-z]+/g,'muestra').replace(/\s+/g,' ').replace(/\b(tipos?|formas?|estados?|clases?|areas?) (de |del |de los )?(pendientes?|cobros?|pagos?|registros?)\b/g,'$1');
-  /* códigos: F0-146, F055-157050 */
+  /* códigos: F0-146, F055-157050; "f066" es F0-66 si existe */
+  t=t.replace(/\bf0(\d{1,5})\b/g,(x,n)=>filas.some(r=>nm(r.f0||'')==='f0-'+n)?'f0-'+n:x);
   const c=/\b([a-z]{1,3}\d{0,4}-\d{1,9})\b/.exec(t);if(c&&filas.some(r=>nm([r.f0,r.factura,...r.pagos.map(p=>p.doc)].join(' ')).includes(c[1]))){q.cod=c[1];t=t.replace(c[1],' ')}
   else if(c&&/^f\d/.test(c[1])){q.cod=c[1];t=t.replace(c[1],' ')}
   /* palabras clave mal escritas ("deve", "provedor"): se corrigen solo si no son un dato de la hoja */
@@ -76,7 +79,8 @@ function entender(txt,filas,ctx,hoy){
   if(/\bvencid[oa]s?\b/.test(t))q.venc=true;
   if(/\bparcial(es)?\b/.test(t))q.est='parcial';
   else if(/\b(solucionad|cancelad)[oa]s?\b/.test(t))q.est='cobrado';
-  if(/\b(sin revisar|no revisad[oa]s?|sin check|falta(n)? revisar)\b/.test(t))q.rev=false;else if(/\brevisad[oa]s?\b/.test(t))q.rev=true;
+  /* check Revisado: "sin check", "que no tengan check", "no están revisados", "por revisar"; lo que coincide se quita para que "falta" no se lea como saldo */
+  if(REV_NO.test(t)){q.rev=false;t=t.replace(REV_NO,' ')}else if(/\b(revisad[oa]s?|checks?)\b/.test(t))q.rev=true;
   /* tiene o no tiene F0 y NC / Factura */
   const no='(?:sin|no tienen?|falta(?:n)?|0|cero|ningun[oa]?)(?: el| la| su| numero(?: de)?)?';
   if(new RegExp('\\b'+no+' f0s?\\b|\\bf0s? (?:0|cero|vaci[oa]s?)\\b').test(t))q.f0=false;else if(/\bf0s?\b/.test(t))q.f0=true;
@@ -110,7 +114,7 @@ function entender(txt,filas,ctx,hoy){
   if((!q.op||q.op==='contar'||q.op==='listar'&&!q.ord)&&!indiv&&!CHAT_MEDIDAS.some(([,re])=>re.test(t))&&(m=new RegExp('\\b('+CAMPOS+')\\b').exec(t))&&!(m[1]==='mes'&&/\b(este|pasado|ultimo) ?mes|mes (pasado|actual)/.test(t))){q.op='ranking';q.g=GRUPO[m[1]];q.med='n'}
   else if(q.op==='total'&&(m=/\b(proveedores|meses|areas|subareas|tipos|conceptos|estados|responsables|formas|monedas)\b/.exec(t))&&!q.dims[GRUPO[m[1]]]){q.op='ranking';q.g=GRUPO[m[1]]}
   else if(q.op==='ranking'&&!sup&&/\bque\b/.test(t)&&!CHAT_MEDIDAS.some(([,re])=>re.test(t)))q.med='n';
-  if(!q.op&&!CHAT_MEDIDAS.some(([,re])=>re.test(t))&&(q.fac!==null||q.f0!==null||q.fin||q.porv))q.op='listar';
+  if(!q.op&&!CHAT_MEDIDAS.some(([,re])=>re.test(t))&&(q.fac!==null||q.f0!==null||q.rev!==null||q.fin||q.porv))q.op='listar';
   /* medida */
   const pagos=/\bpagos?\b/.test(t);
   if(!q.med)for(const[k,re]of CHAT_MEDIDAS)if(re.test(t)){q.med=k;break}
@@ -131,7 +135,7 @@ function entender(txt,filas,ctx,hoy){
     /* empate: la misma palabra está en varios valores de la misma columna, se toman todos */
     const ig=cand.filter(c=>!c.fuera&&c.d===best.d&&c.now.join()===best.now.join()&&Math.abs(c.s-best.s)<.21&&(best.cob<1||c===best));
     /* una palabra suelta y poco específica que además sale en la descripción de otros se queda como valor de la hoja */
-    (q.dims[best.d]=q.dims[best.d]||[]).push(...ig.map(c=>c.v));if(best.duda)q.dudas.push([best.now.join(' '),best.v]);
+    (q.dims[best.d]=q.dims[best.d]||[]).push(...ig.map(c=>c.v));(q.pal=q.pal||{})[best.d]=[...((q.pal||{})[best.d]||[]),...best.now];if(best.duda)q.dudas.push([best.now.join(' '),best.v]);
     best.now.forEach(w=>quedan.delete(w));ig.forEach(c=>c.fuera=1)}
   for(const d in q.dims)q.dims[d]=[...new Set(q.dims[d])];
   for(const w of quedan){const raiz=w.length>5?w.replace(/(es|s)$/,''):w;if(w.length>=3&&filas.some(r=>dice(r,raiz)))q.texto.push(raiz);else q.nose.push(w)}
@@ -188,7 +192,11 @@ function responder(txt,filas,ctx,hoy,hecha){
   const todo=!q.med&&(q.op==='total'||q.op==='comparar');
   if(!q.med)q.med=q.op==='contar'?'n':q.op==='listar'?(q.est==='cobrado'||q.fin?'monto':'saldo'):q.op==='ranking'?(q.est==='abierto'?'saldo':'monto'):q.op==='comparar'?'monto':'saldo';
   if(q.op==='listar'&&(q.ord==='viejo')&&!q.est)q.est='abierto';
-  const hs=hechos(q,filas,hoy),S=suma(hs),ms=ordM(Object.keys(S));
+  let hs=hechos(q,filas,hoy);
+  /* "rebate klar 5to bimestre": si como tipo o área no hay nada, esas palabras se buscan en la descripción */
+  if(!hs.length&&q.pal)for(const ds of[['concepto'],['area'],['concepto','area']]){const d=ds.filter(d=>q.dims[d]&&q.pal[d]);if(!d.length||hs.length)continue;
+    const z={...q.dims};d.forEach(k=>delete z[k]);const q2={...q,dims:z,texto:[...q.texto,...d.flatMap(k=>q.pal[k])]},h2=hechos(q2,filas,hoy);if(h2.length){hs=h2;q.dims=z;q.texto=q2.texto}}
+  const S=suma(hs),ms=ordM(Object.keys(S));
   /* lo que entendió */
   R.chips=[q.op==='contar'?(q.pagos?'Cantidad de pagos':'Cantidad de registros'):todo&&q.op==='total'?'Resumen':MEDN[q.med]];
   for(const d in q.dims)R.chips.push(DIMS[d][0]+': '+q.dims[d].join(', '));
@@ -205,7 +213,7 @@ function responder(txt,filas,ctx,hoy,hecha){
   const ids=[...new Set(hs.map(h=>h.r))];
   /* registros que se abren en el módulo: los que explican la cifra (con saldo, o con algo cobrado) */
   const util=!todo&&q.op!=='contar'&&(q.med==='saldo'||q.med==='cobrado')?ids.filter(r=>r[q.med]>0):ids;R.ids=util.length?util:ids;R.total=ids.length;
-  const que=q.fin==='por'?' por finalizar gestión':q.fin==='si'?' con gestión finalizada':q.fac!==null?(q.fac?' con':' sin')+' NC / Factura':q.f0!==null?(q.f0?' con':' sin')+' F0':'';
+  const que=q.rev!==null&&!q.fin?(q.rev?' con':' sin')+' check Revisado':q.fin==='por'?' por finalizar gestión':q.fin==='si'?' con gestión finalizada':q.fac!==null?(q.fac?' con':' sin')+' NC / Factura':q.f0!==null?(q.f0?' con':' sin')+' F0':'';
   if(!hs.length){R.vacio=true;R.tit=q.venc?'No hay registros vencidos':'No hay registros'+(que||' con esos datos');const f=filas.map(r=>r.fecha).filter(Boolean).sort();if(q.fechas.length&&f.length)R.avisos.push('Los registros van del '+f[0].split('-').reverse().join('/')+' al '+f[f.length-1].split('-').reverse().join('/')+'.');return R}
   const cif=(o,k)=>ordM(Object.keys(o)).map(m=>({m,v:o[m][k],k})).filter(x=>k==='pct'||x.v);
   if(q.op==='contar'){R.tit=q.pagos?`${hs.length} ${hs.length===1?'pago':'pagos'}`:`${ids.length} ${ids.length===1?'registro':'registros'}${que}`;R.sub=[ms.map(m=>({m,k:'',v:S[m][q.pagos?'cobrado':q.fin?'monto':'saldo']})).filter(x=>x.v),q.pagos?'cobrados':q.fin?'de monto':'por cobrar'];R.ver=ids}

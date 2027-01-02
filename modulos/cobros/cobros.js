@@ -13,7 +13,7 @@ function renderCobros(){
   /* Cobrado: pagos cuya FECHA DE PAGO cae en el periodo elegido (sin filtro: mes actual), con comparación vs el periodo anterior */
   const hoy=today();let pa=S.anio||'',pm=S.mes||'';if(!pa&&!pm){pa=hoy.slice(0,4);pm=hoy.slice(5,7)}else if(!pa)pa=hoy.slice(0,4);
   const prev=pm?(+pm===1?[String(+pa-1),'12']:[pa,('0'+(+pm-1)).slice(-2)]):[String(+pa-1),''];
-  const cobEn=(y,m)=>{const o={};for(const r of rows)if(r.enCobro&&(!S.prov||r.prov===S.prov)&&(!S.mon||r.moneda===S.mon))for(const p of r.pagos){const f=p.fecha||'';if(f.slice(0,4)===y&&(!m||f.slice(5,7)===m))o[r.moneda]=(o[r.moneda]||0)+(+p.monto||0)}return o};
+  const cobEn=(y,m)=>{const o={};for(const r of rows)if(r.enCobro&&(!S.prov||r.prov===S.prov)&&(!S.area||areaDe(r)===S.area)&&(!S.mon||r.moneda===S.mon))for(const p of r.pagos){const f=p.fecha||'';if(f.slice(0,4)===y&&(!m||f.slice(5,7)===m))o[r.moneda]=(o[r.moneda]||0)+(+p.monto||0)}return o};
   Object.assign(cobMes,cobEn(pa,pm));const cobAnt=cobEn(prev[0],prev[1]);
   const perTxt=(y,m)=>m?MESL[+m-1]+(S.anio||y!==hoy.slice(0,4)?' '+y:''):y;
   const lblPer=(!S.anio&&!S.mes)?'Cobrado este mes':'Cobrado en '+perTxt(pa,pm);

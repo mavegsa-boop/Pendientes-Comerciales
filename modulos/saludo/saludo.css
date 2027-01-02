@@ -1,0 +1,14 @@
+/* Saludo: cielo azul Mavegsa, fuegos artificiales y Mavi */
+#saldlg{width:min(560px,94vw);max-height:94vh;border:0;border-radius:18px;padding:0;overflow:hidden;background:#0e4a66;color:#fff}
+#saldlg::backdrop{background:#06202ecc}
+.sal{position:relative;display:flex;flex-direction:column;background:var(--ruido) linear-gradient(#0a3a52,#1f7399)}
+.sal-mavi{position:relative;height:min(300px,40vh);display:flex;justify-content:center;align-items:flex-end;padding-top:26px}
+.sal-mavi .mavi{height:100%;width:auto;display:block}
+.sal-txt{position:relative;background:#fff;color:var(--ink);padding:24px 28px 28px;text-align:center}
+.sal-txt h2{font-size:clamp(28px,6vw,38px);line-height:1.1;margin:0;color:var(--cabt)}
+.sal-txt p{font-size:17px;line-height:1.5;margin:10px auto 20px;max-width:34ch}
+.sal-txt button{min-width:180px;background:var(--azul)}
+.sal-cielo{position:absolute;inset:0;pointer-events:none}
+.sal-cielo span{position:absolute;width:0;height:0}
+.sal-cielo i{position:absolute;width:5px;height:16px;margin:-8px -2.5px;border-radius:4px;background:var(--c);opacity:0;animation:chispa 2.8s var(--t) infinite cubic-bezier(.1,.7,.3,1)}
+@keyframes chispa{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scaleY(.3)}8%{opacity:1}55%{opacity:.9}75%,100%{opacity:0;transform:rotate(var(--a)) translateY(-74px) scaleY(.5)}}

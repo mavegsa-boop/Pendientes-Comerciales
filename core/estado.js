@@ -24,13 +24,15 @@ function enrich(d){
 /* Resumen, Cobros y Reportes leen la misma fila: al eliminarla sale de los tres.
    BORRADOS evita que una respuesta anterior del servidor la vuelva a mostrar */
 const BORRADOS=new Set();
-async function borrarReporte(id){BORRADOS.add(id);
-  if(await act('eliminarReporte',id)){toast('Eliminado de Resumen y Cobros');return true}
+async function borrarReporte(id,desde){BORRADOS.add(id);
+  if(await act('eliminarReporte',id,desde||'')){toast('Eliminado de Resumen y Cobros');return true}
   BORRADOS.delete(id);return false}
 /* botón Eliminar de una fila: el primer clic pide confirmar */
-function confirmaBorrar(b,id){
+function confirmaBorrar(b,id,desde){
   if(b.dataset.confirm!=='1'){const r=rows.find(x=>x.id===id);b.dataset.confirm='1';b.textContent=r&&r.pagos.length?'Tiene pagos. ¿Eliminar?':'¿Eliminar?';setTimeout(()=>{b.dataset.confirm='';b.textContent='Eliminar'},4000);return}
-  b.dataset.confirm='';borrarReporte(id)}
+  b.dataset.confirm='';borrarReporte(id,desde)}
+/* Eliminar en Cobros tiene su propio permiso. Si el servidor aún no lo conoce, vale el de Resumen */
+const puedeBorrarCobro=()=>((ST&&ST.catalogos.permisos)||[]).some(m=>m.acciones.some(a=>a.clave==='cobros.eliminar'))?can('pay')&&canP('cobros.eliminar'):can('reg')&&canP('resumen.eliminar');
 function load(st){setStatus('');st.reportes=st.reportes.filter(r=>!BORRADOS.has(r.id));
   /* la factura vive en una sola columna: factura (V). docCobro queda como respaldo de datos antiguos */
   for(const r of st.reportes)if(!r.factura&&r.docCobro)r.factura=r.docCobro;

@@ -29,6 +29,8 @@ $('#r-prov').addEventListener('change',()=>{const p=(ST?.catalogos.proveedores||
 $('#f-reg').addEventListener('submit',async e=>{e.preventDefault();
   const prev=editing?rows.find(x=>x.id===editing):null;const monto=r2(+$('#r-monto').value);
   if(prev&&monto<prev.cobrado)return toast('El monto no puede ser menor a lo ya cobrado');
+  /* sin monto se guarda como 0 (por definir) y se completa después con Editar */
+  if(!(monto>0)&&!ST.catalogos.montoCero)return toast('Para guardar sin monto falta actualizar el servidor (Code.gs)');
   const d={id:prev?.id||'',promoId:fromPromo||'',prov:$('#r-prov').value,periodo:$('#r-per').value,detalle:$('#r-det').value.trim(),area:$('#r-area').value,subarea:$('#r-sub-l').hidden?'':$('#r-sub').value,concepto:$('#r-con').value,moneda:$('#r-mon').value,monto,fecha:$('#r-fecha').value,clase:$('#r-clase').value,venc:conComp()?$('#r-venc').value:(prev?.venc||''),forma:$('#r-forma').value,resp:$('#r-resp').value,notas:$('#r-notas').value.trim(),...(conF0()?{f0:$('#r-f0').value.replace(/\s+/g,' ').trim()}:{factura:$('#r-fac').value.replace(/\s+/g,' ').trim()}),cantidad:isGift($('#r-forma').value)?Math.round(+$('#r-cant').value||0):''};
   if(isGift(d.forma)&&!(d.cantidad>0))return toast('Indica cuántos '+uName(d.forma)+' se cobran');
   const antes=new Set(rows.map(x=>x.id));$('#r-save').disabled=true;const files=await readFiles($('#r-files').files);if(files.length)setStatus('Guardando y subiendo a Drive…');

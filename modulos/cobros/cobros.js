@@ -62,6 +62,7 @@ $('#f-pay').addEventListener('submit',async e=>{e.preventDefault();const r=rows.
   const dat={factura:!pe||(fac&&pago0&&pago0.doc===fac)?doc:fac,docCobro:'',notaCobro:pe?String(r.notaCobro||''):m>0?'':nota,f0:req?$('#p-f0').value.trim():'',reqF0:req?'SI':'NO'};
   const cambio=dat.f0!==String(r.f0||'')||req!==tieneF0(r)||(r.reqF0||'')!==dat.reqF0||dat.factura!==fac||dat.notaCobro!==String(r.notaCobro||'');
   const fl=[...$('#d-filein-p').files,...PEND];
+  if(m>0&&!(r.monto>0))return toast('Este pendiente tiene monto 0. Ponle el monto en Resumen, con Editar, y luego registra el pago');
   if(m>0&&!pe&&m>r.saldo+0.004)return toast('El pago no puede pasar el saldo de '+fmt(r.saldo,r.moneda)+'. Anota el excedente en Nota');
   if(pe&&!(m>0))return toast('Ingresa el monto del pago');
   /* gift cards o vales sin monto (el pago ya está registrado): la cantidad se anota en ese pago */
